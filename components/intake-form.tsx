@@ -388,8 +388,11 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
           <h2 className="mb-2 text-2xl font-bold text-foreground md:text-3xl text-balance">
             Tell us about you
           </h2>
-          <p className="mb-8 text-sm text-muted-foreground leading-relaxed">
+          <p className="mb-2 text-sm text-muted-foreground leading-relaxed">
             We will use this to create a nutrition plan tailored to your unique needs.
+          </p>
+          <p className="mb-8 text-xs text-muted-foreground/70 leading-relaxed">
+            This plan is educational and not medical advice. Always consult a qualified professional for medical conditions.
           </p>
 
           <div className="flex flex-col gap-8">

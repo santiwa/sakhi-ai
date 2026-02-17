@@ -152,6 +152,9 @@ export function MealPlanScreen({
           <p className="text-sm text-muted-foreground">
             Tailored meals based on your profile and goals
           </p>
+          <p className="mt-2 text-xs text-muted-foreground/70 leading-relaxed max-w-lg mx-auto">
+            Your plan is tailored to your profile, life stage, and goals using general nutrition guidance for Indian women.
+          </p>
         </div>
 
         {/* Profile Summary */}
