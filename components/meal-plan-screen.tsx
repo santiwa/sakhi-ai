@@ -1,0 +1,223 @@
+"use client"
+
+import { useState, useCallback } from "react"
+import Image from "next/image"
+import { Button } from "@/components/ui/button"
+import {
+  ArrowLeft,
+  RefreshCw,
+  UtensilsCrossed,
+  Coffee,
+  Apple,
+  Cookie,
+  Moon,
+  Sparkles,
+  User,
+  Ruler,
+  Weight,
+  Heart,
+  Target,
+} from "lucide-react"
+import type { DayPlan, FormData } from "@/lib/meal-data"
+import { generateMealPlan } from "@/lib/meal-data"
+
+interface MealPlanScreenProps {
+  formData: FormData
+  initialPlan: DayPlan[]
+  onBack: () => void
+  onStartOver: () => void
+}
+
+const MEAL_ICONS: Record<string, typeof Coffee> = {
+  breakfast: Coffee,
+  midMorningSnack: Apple,
+  lunch: UtensilsCrossed,
+  eveningSnack: Cookie,
+  dinner: Moon,
+}
+
+const MEAL_LABELS: Record<string, string> = {
+  breakfast: "Breakfast",
+  midMorningSnack: "Mid-morning Snack",
+  lunch: "Lunch",
+  eveningSnack: "Evening Snack",
+  dinner: "Dinner",
+}
+
+function MealCard({
+  mealKey,
+  meal,
+}: {
+  mealKey: string
+  meal: { name: string; note: string }
+}) {
+  const Icon = MEAL_ICONS[mealKey] || UtensilsCrossed
+  const label = MEAL_LABELS[mealKey] || mealKey
+
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
+        <Image
+          src="/images/meal-placeholder.jpg"
+          alt={meal.name}
+          fill
+          className="object-cover"
+        />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="mb-1 flex items-center gap-1.5">
+          <Icon className="h-3.5 w-3.5 text-lavender" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-lavender-dark">
+            {label}
+          </span>
+        </div>
+        <p className="text-sm font-bold text-foreground leading-snug">
+          {meal.name}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+          {meal.note}
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function DayCard({ dayPlan }: { dayPlan: DayPlan }) {
+  const meals = dayPlan.meals
+  const mealEntries = Object.entries(meals) as [
+    string,
+    { name: string; note: string },
+  ][]
+
+  return (
+    <div className="rounded-3xl border border-lavender-accent/60 bg-card p-5 shadow-sm md:p-7">
+      <div className="mb-5 flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-bold text-foreground md:text-xl">
+            Day {dayPlan.day}
+          </h3>
+          <p className="mt-0.5 flex items-center gap-1.5 text-sm text-lavender-dark">
+            <Sparkles className="h-3.5 w-3.5 text-lavender" />
+            Daily focus: {dayPlan.focus}
+          </p>
+        </div>
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-lavender-accent text-sm font-bold text-lavender-deep">
+          {dayPlan.day}
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {mealEntries.map(([key, meal]) => (
+          <MealCard key={key} mealKey={key} meal={meal} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function MealPlanScreen({
+  formData,
+  initialPlan,
+  onBack,
+  onStartOver,
+}: MealPlanScreenProps) {
+  const [plan, setPlan] = useState<DayPlan[]>(initialPlan)
+  const [regenCount, setRegenCount] = useState(0)
+  const maxRegens = 3
+
+  const handleRegenerate = useCallback(() => {
+    if (regenCount >= maxRegens) return
+    const newPlan = generateMealPlan(formData)
+    setPlan(newPlan)
+    setRegenCount((prev) => prev + 1)
+  }, [formData, regenCount])
+
+  return (
+    <main className="min-h-screen bg-lavender-light px-4 py-8">
+      <div className="mx-auto max-w-3xl">
+        {/* Back button */}
+        <button
+          onClick={onBack}
+          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to form
+        </button>
+
+        {/* Title */}
+        <div className="mb-8 text-center">
+          <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl text-balance">
+            Your personalized nutrition plan
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Tailored meals based on your profile and goals
+          </p>
+        </div>
+
+        {/* Profile Summary */}
+        <div className="mb-8 rounded-3xl border border-lavender-accent/60 bg-card p-5 shadow-sm md:p-6">
+          <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-lavender-dark">
+            Your Profile
+          </h3>
+          <div className="flex flex-wrap gap-2.5">
+            <ProfileBadge icon={User} label={`Age: ${formData.age}`} />
+            <ProfileBadge icon={Ruler} label={`${formData.height} cm`} />
+            <ProfileBadge icon={Weight} label={`${formData.weight} kg`} />
+            <ProfileBadge icon={Heart} label={formData.biologicalStage} />
+            {formData.nutritionGoals.map((goal) => (
+              <ProfileBadge key={goal} icon={Target} label={goal} />
+            ))}
+          </div>
+        </div>
+
+        {/* Day Cards */}
+        <div className="flex flex-col gap-6">
+          {plan.map((dayPlan) => (
+            <DayCard key={`day-${dayPlan.day}-${regenCount}`} dayPlan={dayPlan} />
+          ))}
+        </div>
+
+        {/* Actions */}
+        <div className="mt-8 flex flex-col items-center gap-4">
+          <Button
+            onClick={handleRegenerate}
+            disabled={regenCount >= maxRegens}
+            size="lg"
+            className="w-full max-w-md rounded-2xl bg-lavender py-6 text-base font-semibold text-card shadow-lg transition-all hover:bg-lavender-dark hover:shadow-xl disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`mr-2 h-4 w-4 ${
+                regenCount >= maxRegens ? "" : "animate-none"
+              }`}
+            />
+            {regenCount >= maxRegens
+              ? "Daily regeneration limit reached"
+              : `Regenerate plan (${maxRegens - regenCount} left)`}
+          </Button>
+
+          <button
+            onClick={onStartOver}
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Start over with new profile
+          </button>
+        </div>
+      </div>
+    </main>
+  )
+}
+
+function ProfileBadge({
+  icon: Icon,
+  label,
+}: {
+  icon: typeof User
+  label: string
+}) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-lavender-accent/60 px-3 py-1.5 text-xs font-medium text-lavender-deep">
+      <Icon className="h-3 w-3 text-lavender" />
+      {label}
+    </span>
+  )
+}
