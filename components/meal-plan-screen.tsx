@@ -48,6 +48,29 @@ const MEAL_LABELS: Record<string, string> = {
   dinner: "Dinner",
 }
 
+const QUICK_TIPS = [
+  "Prep the night before for busy mornings",
+  "Soak ingredients to improve digestion",
+  "Use seasonal vegetables for freshness",
+  "Keep spices mild if digestion is sensitive",
+  "Batch cook staples for the week",
+  "Add a squeeze of lemon for vitamin C absorption",
+  "Let curd set overnight for better probiotics",
+  "Toast nuts lightly to enhance flavour",
+  "Use rock salt for mineral-rich seasoning",
+  "Rest dough 15 minutes for softer rotis",
+]
+
+function getQuickTip(mealName: string, mealKey: string): string {
+  let hash = 0
+  const str = mealName + mealKey
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash << 5) - hash + str.charCodeAt(i)
+    hash |= 0
+  }
+  return QUICK_TIPS[Math.abs(hash) % QUICK_TIPS.length]
+}
+
 function MealCard({
   mealKey,
   meal,
@@ -57,9 +80,10 @@ function MealCard({
 }) {
   const Icon = MEAL_ICONS[mealKey] || UtensilsCrossed
   const label = MEAL_LABELS[mealKey] || mealKey
+  const tip = getQuickTip(meal.name, mealKey)
 
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md">
+    <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md" data-print-card>
       <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
         <Image
           src="/images/meal-placeholder.jpg"
@@ -81,6 +105,9 @@ function MealCard({
         <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
           {meal.note}
         </p>
+        <p className="mt-1 text-[11px] italic leading-relaxed text-muted-foreground/60">
+          Quick tip: {tip}
+        </p>
       </div>
     </div>
   )
@@ -94,7 +121,7 @@ function DayCard({ dayPlan }: { dayPlan: DayPlan }) {
   ][]
 
   return (
-    <div className="rounded-3xl border border-lavender-accent/60 bg-card p-5 shadow-sm md:p-7">
+    <div className="rounded-3xl border border-lavender-accent/60 bg-card p-5 shadow-sm md:p-7" data-print-card>
       <div className="mb-5 flex items-center justify-between">
         <div>
           <h3 className="text-lg font-bold text-foreground md:text-xl">
@@ -209,7 +236,11 @@ export function MealPlanScreen({
             <Button
               variant="outline"
               size="lg"
-              onClick={() => toast.success("PDF download started")}
+              data-print-hide
+              onClick={() => {
+                toast.success("Ready to save as PDF")
+                setTimeout(() => window.print(), 300)
+              }}
               className="flex-1 rounded-2xl border-lavender/40 bg-transparent py-6 text-sm font-semibold text-lavender-deep transition-all hover:border-lavender hover:bg-lavender-accent/40"
             >
               <Download className="mr-2 h-4 w-4" />
@@ -218,9 +249,25 @@ export function MealPlanScreen({
             <Button
               variant="outline"
               size="lg"
-              onClick={() => {
-                navigator.clipboard.writeText(window.location.href)
-                toast.success("Plan link copied")
+              data-print-hide
+              onClick={async () => {
+                const url = window.location.href
+                try {
+                  if (navigator.share) {
+                    await navigator.share({
+                      title: "My NourishYou Sakhi Meal Plan",
+                      text: "Check out my personalized nutrition plan from NourishYou Sakhi!",
+                      url,
+                    })
+                    toast.success("Plan shared successfully")
+                  } else {
+                    await navigator.clipboard.writeText(url)
+                    toast.success("Plan link copied — you can paste and share")
+                  }
+                } catch {
+                  await navigator.clipboard.writeText(url)
+                  toast.success("Plan link copied — you can paste and share")
+                }
               }}
               className="flex-1 rounded-2xl border-lavender/40 bg-transparent py-6 text-sm font-semibold text-lavender-deep transition-all hover:border-lavender hover:bg-lavender-accent/40"
             >
@@ -263,15 +310,17 @@ function PersonalizationCard({ formData }: { formData: FormData }) {
           Why this plan works for you
         </h4>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          This plan supports {goals} during {lifeStage}, considering your{" "}
-          {formData.dietPreference?.toLowerCase() || "dietary"} preference
-          {hasConditions && (
+          This plan is gently tailored for your {lifeStage}, supporting your
+          goals of {goals}. Meals are chosen to suit your{" "}
+          {formData.dietPreference?.toLowerCase() || "dietary"} preferences
+          {hasConditions ? (
             <>
               {" "}
-              and health conditions ({conditions.join(", ").toLowerCase()})
+              while being mindful of {conditions.join(", ").toLowerCase()}
             </>
-          )}
-          .
+          ) : null}
+          . The focus is on nourishing balance, steady energy, and comfort in
+          everyday eating.
         </p>
       </div>
     </div>
