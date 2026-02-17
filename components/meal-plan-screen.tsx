@@ -17,6 +17,7 @@ import {
   Weight,
   Heart,
   Target,
+  Info,
 } from "lucide-react"
 import type { DayPlan, FormData } from "@/lib/meal-data"
 import { generateMealPlan } from "@/lib/meal-data"
@@ -173,6 +174,9 @@ export function MealPlanScreen({
           </div>
         </div>
 
+        {/* Personalization Explanation */}
+        <PersonalizationCard formData={formData} />
+
         {/* Day Cards */}
         <div className="flex flex-col gap-6">
           {plan.map((dayPlan) => (
@@ -207,6 +211,43 @@ export function MealPlanScreen({
         </div>
       </div>
     </main>
+  )
+}
+
+function PersonalizationCard({ formData }: { formData: FormData }) {
+  const goals = formData.nutritionGoals.length > 0
+    ? formData.nutritionGoals.map((g) => g.toLowerCase()).join(", ")
+    : "your wellness goals"
+
+  const lifeStage = formData.biologicalStage || "your current life stage"
+
+  const conditions = formData.healthConditions.filter(
+    (c) => c !== "None" && c !== ""
+  )
+  const hasConditions = conditions.length > 0
+
+  return (
+    <div className="mb-8 flex items-start gap-3 rounded-2xl border border-lavender-accent bg-lavender-accent/40 px-5 py-4">
+      <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lavender/20">
+        <Info className="h-3.5 w-3.5 text-lavender-deep" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <h4 className="text-sm font-bold text-foreground">
+          Why this plan works for you
+        </h4>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          This plan supports {goals} during {lifeStage}, considering your{" "}
+          {formData.dietPreference?.toLowerCase() || "dietary"} preference
+          {hasConditions && (
+            <>
+              {" "}
+              and health conditions ({conditions.join(", ").toLowerCase()})
+            </>
+          )}
+          .
+        </p>
+      </div>
+    </div>
   )
 }
 
