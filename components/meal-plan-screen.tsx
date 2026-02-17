@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useCallback } from "react"
+import { toast } from "sonner"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,6 +19,8 @@ import {
   Heart,
   Target,
   Info,
+  Download,
+  Share2,
 } from "lucide-react"
 import type { DayPlan, FormData } from "@/lib/meal-data"
 import { generateMealPlan } from "@/lib/meal-data"
@@ -201,6 +204,30 @@ export function MealPlanScreen({
               ? "Daily regeneration limit reached"
               : `Regenerate plan (${maxRegens - regenCount} left)`}
           </Button>
+
+          <div className="flex w-full max-w-md gap-3">
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => toast.success("PDF download started")}
+              className="flex-1 rounded-2xl border-lavender/40 bg-transparent py-6 text-sm font-semibold text-lavender-deep transition-all hover:border-lavender hover:bg-lavender-accent/40"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Download PDF
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => {
+                navigator.clipboard.writeText(window.location.href)
+                toast.success("Plan link copied")
+              }}
+              className="flex-1 rounded-2xl border-lavender/40 bg-transparent py-6 text-sm font-semibold text-lavender-deep transition-all hover:border-lavender hover:bg-lavender-accent/40"
+            >
+              <Share2 className="mr-2 h-4 w-4" />
+              Share Link
+            </Button>
+          </div>
 
           <button
             onClick={onStartOver}
