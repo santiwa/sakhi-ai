@@ -8,11 +8,8 @@ import {
   ArrowLeft,
   RefreshCw,
   UtensilsCrossed,
-  Coffee,
-  Apple,
-  Cookie,
-  Moon,
-  Sparkles,
+  ChefHat,
+  MapPin,
   User,
   Ruler,
   Weight,
@@ -21,147 +18,35 @@ import {
   Info,
   Download,
   Share2,
+  Users,
+  ShoppingCart,
+  ExternalLink,
+  ChevronDown,
 } from "lucide-react"
-import type { DayPlan, FormData } from "@/lib/meal-data"
-import { generateMealPlan } from "@/lib/meal-data"
+import type { FormData, MealSuggestion } from "@/lib/meal-data"
+import { generateMealSuggestions } from "@/lib/meal-data"
 
 interface MealPlanScreenProps {
   formData: FormData
-  initialPlan: DayPlan[]
   onBack: () => void
   onStartOver: () => void
 }
 
-const MEAL_ICONS: Record<string, typeof Coffee> = {
-  breakfast: Coffee,
-  midMorningSnack: Apple,
-  lunch: UtensilsCrossed,
-  eveningSnack: Cookie,
-  dinner: Moon,
-}
-
-const MEAL_LABELS: Record<string, string> = {
-  breakfast: "Breakfast",
-  midMorningSnack: "Mid-morning Snack",
-  lunch: "Lunch",
-  eveningSnack: "Evening Snack",
-  dinner: "Dinner",
-}
-
-const QUICK_TIPS = [
-  "Prep the night before for busy mornings",
-  "Soak ingredients to improve digestion",
-  "Use seasonal vegetables for freshness",
-  "Keep spices mild if digestion is sensitive",
-  "Batch cook staples for the week",
-  "Add a squeeze of lemon for vitamin C absorption",
-  "Let curd set overnight for better probiotics",
-  "Toast nuts lightly to enhance flavour",
-  "Use rock salt for mineral-rich seasoning",
-  "Rest dough 15 minutes for softer rotis",
-]
-
-function getQuickTip(mealName: string, mealKey: string): string {
-  let hash = 0
-  const str = mealName + mealKey
-  for (let i = 0; i < str.length; i++) {
-    hash = (hash << 5) - hash + str.charCodeAt(i)
-    hash |= 0
-  }
-  return QUICK_TIPS[Math.abs(hash) % QUICK_TIPS.length]
-}
-
-function MealCard({
-  mealKey,
-  meal,
-}: {
-  mealKey: string
-  meal: { name: string; note: string }
-}) {
-  const Icon = MEAL_ICONS[mealKey] || UtensilsCrossed
-  const label = MEAL_LABELS[mealKey] || mealKey
-  const tip = getQuickTip(meal.name, mealKey)
-
-  return (
-    <div className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:shadow-md" data-print-card>
-      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-        <Image
-          src="/images/meal-placeholder.jpg"
-          alt={meal.name}
-          fill
-          className="object-cover"
-        />
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="mb-1 flex items-center gap-1.5">
-          <Icon className="h-3.5 w-3.5 text-lavender" />
-          <span className="text-xs font-semibold uppercase tracking-wider text-lavender-dark">
-            {label}
-          </span>
-        </div>
-        <p className="text-sm font-bold text-foreground leading-snug">
-          {meal.name}
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-          {meal.note}
-        </p>
-        <p className="mt-1 text-[11px] italic leading-relaxed text-muted-foreground/60">
-          Quick tip: {tip}
-        </p>
-      </div>
-    </div>
-  )
-}
-
-function DayCard({ dayPlan }: { dayPlan: DayPlan }) {
-  const meals = dayPlan.meals
-  const mealEntries = Object.entries(meals) as [
-    string,
-    { name: string; note: string },
-  ][]
-
-  return (
-    <div className="rounded-3xl border border-lavender-accent/60 bg-card p-5 shadow-sm md:p-7" data-print-card>
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-bold text-foreground md:text-xl">
-            Day {dayPlan.day}
-          </h3>
-          <p className="mt-0.5 flex items-center gap-1.5 text-sm text-lavender-dark">
-            <Sparkles className="h-3.5 w-3.5 text-lavender" />
-            Daily focus: {dayPlan.focus}
-          </p>
-        </div>
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-lavender-accent text-sm font-bold text-lavender-deep">
-          {dayPlan.day}
-        </span>
-      </div>
-
-      <div className="flex flex-col gap-3">
-        {mealEntries.map(([key, meal]) => (
-          <MealCard key={key} mealKey={key} meal={meal} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
 export function MealPlanScreen({
   formData,
-  initialPlan,
   onBack,
   onStartOver,
 }: MealPlanScreenProps) {
-  const [plan, setPlan] = useState<DayPlan[]>(initialPlan)
-  const [regenCount, setRegenCount] = useState(0)
-  const maxRegens = 3
+  const [suggestions, setSuggestions] = useState<MealSuggestion[]>(() =>
+    generateMealSuggestions(formData, 5)
+  )
 
-  const handleRegenerate = useCallback(() => {
-    if (regenCount >= maxRegens) return
-    const newPlan = generateMealPlan(formData)
-    setPlan(newPlan)
-    setRegenCount((prev) => prev + 1)
-  }, [formData, regenCount])
+  const handleRefresh = useCallback(() => {
+    const newSuggestions = generateMealSuggestions(formData, 5)
+    setSuggestions(newSuggestions)
+    toast.success("Fresh meal options ready")
+    window.scrollTo({ top: 0, behavior: "smooth" })
+  }, [formData])
 
   return (
     <main className="min-h-screen bg-lavender-light px-4 py-8">
@@ -178,18 +63,18 @@ export function MealPlanScreen({
         {/* Title */}
         <div className="mb-8 text-center">
           <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl text-balance">
-            Your personalized nutrition plan
+            Your nourishing meal options
           </h1>
           <p className="text-sm text-muted-foreground">
-            Tailored meals based on your profile and goals
+            Choose how you{"'"}d like to enjoy your meal today
           </p>
           <p className="mt-2 text-xs text-muted-foreground/70 leading-relaxed max-w-lg mx-auto">
-            Your plan is tailored to your profile, life stage, and goals using general nutrition guidance for Indian women.
+            Your options are tailored to your profile, life stage, and goals using general nutrition guidance for Indian women.
           </p>
         </div>
 
         {/* Profile Summary */}
-        <div className="mb-8 rounded-3xl border border-lavender-accent/60 bg-card p-5 shadow-sm md:p-6">
+        <div className="mb-6 rounded-3xl border border-lavender-accent/60 bg-card p-5 shadow-sm md:p-6">
           <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-lavender-dark">
             Your Profile
           </h3>
@@ -207,29 +92,22 @@ export function MealPlanScreen({
         {/* Personalization Explanation */}
         <PersonalizationCard formData={formData} />
 
-        {/* Day Cards */}
-        <div className="flex flex-col gap-6">
-          {plan.map((dayPlan) => (
-            <DayCard key={`day-${dayPlan.day}-${regenCount}`} dayPlan={dayPlan} />
+        {/* Meal Suggestion Cards */}
+        <div className="flex flex-col gap-5">
+          {suggestions.map((meal) => (
+            <SuggestionCard key={meal.id} meal={meal} />
           ))}
         </div>
 
         {/* Actions */}
         <div className="mt-8 flex flex-col items-center gap-4">
           <Button
-            onClick={handleRegenerate}
-            disabled={regenCount >= maxRegens}
+            onClick={handleRefresh}
             size="lg"
-            className="w-full max-w-md rounded-2xl bg-lavender py-6 text-base font-semibold text-card shadow-lg transition-all hover:bg-lavender-dark hover:shadow-xl disabled:opacity-50"
+            className="w-full max-w-md rounded-2xl bg-lavender py-6 text-base font-semibold text-card shadow-lg transition-all hover:bg-lavender-dark hover:shadow-xl"
           >
-            <RefreshCw
-              className={`mr-2 h-4 w-4 ${
-                regenCount >= maxRegens ? "" : "animate-none"
-              }`}
-            />
-            {regenCount >= maxRegens
-              ? "Daily regeneration limit reached"
-              : `Regenerate plan (${maxRegens - regenCount} left)`}
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Show me different options
           </Button>
 
           <div className="flex w-full max-w-md gap-3">
@@ -255,18 +133,18 @@ export function MealPlanScreen({
                 try {
                   if (navigator.share) {
                     await navigator.share({
-                      title: "My NourishYou Sakhi Meal Plan",
-                      text: "Check out my personalized nutrition plan from NourishYou Sakhi!",
+                      title: "My NourishYou Sakhi Meals",
+                      text: "Check out my personalized meal suggestions from NourishYou Sakhi!",
                       url,
                     })
-                    toast.success("Plan shared successfully")
+                    toast.success("Shared successfully")
                   } else {
                     await navigator.clipboard.writeText(url)
-                    toast.success("Plan link copied — you can paste and share")
+                    toast.success("Link copied — you can paste and share")
                   }
                 } catch {
                   await navigator.clipboard.writeText(url)
-                  toast.success("Plan link copied — you can paste and share")
+                  toast.success("Link copied — you can paste and share")
                 }
               }}
               className="flex-1 rounded-2xl border-lavender/40 bg-transparent py-6 text-sm font-semibold text-lavender-deep transition-all hover:border-lavender hover:bg-lavender-accent/40"
@@ -288,44 +166,236 @@ export function MealPlanScreen({
   )
 }
 
+/* ------------------------------------------------------------------ */
+/*  Suggestion Card                                                    */
+/* ------------------------------------------------------------------ */
+
+type ExpandedPanel = "cook" | "order" | null
+
+function SuggestionCard({ meal }: { meal: MealSuggestion }) {
+  const [expanded, setExpanded] = useState<ExpandedPanel>(null)
+  const [persons, setPersons] = useState(2)
+
+  const toggle = (panel: ExpandedPanel) => {
+    setExpanded((prev) => (prev === panel ? null : panel))
+  }
+
+  const blinkitUrl = `https://blinkit.com/s/?q=${encodeURIComponent(meal.name)}`
+  const zeptoUrl = `https://www.zeptoapp.com/search?query=${encodeURIComponent(meal.name)}`
+  const zomatoUrl = `https://www.zomato.com/search?q=${encodeURIComponent(meal.name)}`
+  const swiggyUrl = `https://www.swiggy.com/search?query=${encodeURIComponent(meal.name)}`
+
+  return (
+    <div
+      className="overflow-hidden rounded-3xl border border-lavender-accent/60 bg-card shadow-sm transition-all"
+      data-print-card
+    >
+      {/* Main card content */}
+      <div className="flex items-start gap-3.5 p-5">
+        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl">
+          <Image
+            src="/images/meal-placeholder.jpg"
+            alt={meal.name}
+            fill
+            className="object-cover"
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex items-center gap-1.5">
+            <UtensilsCrossed className="h-3.5 w-3.5 text-lavender" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-lavender-dark">
+              Meal option
+            </span>
+          </div>
+          <p className="text-sm font-bold text-foreground leading-snug md:text-base">
+            {meal.name}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+            {meal.note}
+          </p>
+          <p className="mt-1 text-[11px] italic leading-relaxed text-muted-foreground/60">
+            Quick tip: {meal.tip}
+          </p>
+        </div>
+      </div>
+
+      {/* Action buttons */}
+      <div className="flex gap-2.5 border-t border-border/50 px-5 py-3">
+        <button
+          onClick={() => toggle("cook")}
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all ${
+            expanded === "cook"
+              ? "bg-lavender text-card shadow-sm"
+              : "bg-lavender-accent/50 text-lavender-deep hover:bg-lavender-accent"
+          }`}
+        >
+          <ChefHat className="h-3.5 w-3.5" />
+          Cook at home
+          <ChevronDown
+            className={`h-3 w-3 transition-transform ${expanded === "cook" ? "rotate-180" : ""}`}
+          />
+        </button>
+        <button
+          onClick={() => toggle("order")}
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all ${
+            expanded === "order"
+              ? "bg-lavender text-card shadow-sm"
+              : "bg-lavender-accent/50 text-lavender-deep hover:bg-lavender-accent"
+          }`}
+        >
+          <MapPin className="h-3.5 w-3.5" />
+          Order nearby
+          <ChevronDown
+            className={`h-3 w-3 transition-transform ${expanded === "order" ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
+
+      {/* Cook Panel */}
+      {expanded === "cook" && (
+        <div className="border-t border-border/50 bg-lavender-light/50 px-5 py-5">
+          <h4 className="mb-3 text-sm font-bold text-foreground">
+            Ingredients for cooking
+          </h4>
+
+          {/* Persons selector */}
+          <div className="mb-4 flex items-center gap-2">
+            <Users className="h-4 w-4 text-lavender-dark" />
+            <span className="text-xs font-medium text-muted-foreground">
+              Servings:
+            </span>
+            <div className="flex gap-1.5">
+              {[1, 2, 3, 4].map((n) => (
+                <button
+                  key={n}
+                  onClick={() => setPersons(n)}
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all ${
+                    persons === n
+                      ? "bg-lavender text-card shadow-sm"
+                      : "bg-lavender-accent/60 text-lavender-deep hover:bg-lavender-accent"
+                  }`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Ingredients list */}
+          <div className="mb-5 rounded-2xl border border-border bg-card p-4">
+            <ul className="flex flex-col gap-2">
+              {meal.ingredients.map((ing, i) => {
+                const qty = ing.scalable && ing.baseQty
+                  ? `${Number(ing.baseQty) * persons}${ing.unit}`
+                  : ing.baseQty
+                    ? `${ing.baseQty} ${ing.unit}`
+                    : ing.unit
+
+                return (
+                  <li key={i} className="flex items-center justify-between text-sm">
+                    <span className="text-foreground">{ing.name}</span>
+                    <span className="shrink-0 rounded-full bg-lavender-accent/50 px-2.5 py-0.5 text-xs font-medium text-lavender-deep">
+                      {qty}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+
+          {/* Buy buttons */}
+          <div className="flex gap-2.5">
+            <a
+              href={blinkitUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-lavender/40 bg-card py-2.5 text-xs font-semibold text-lavender-deep transition-all hover:border-lavender hover:bg-lavender-accent/30"
+            >
+              <ShoppingCart className="h-3.5 w-3.5" />
+              Buy on Blinkit
+              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+            </a>
+            <a
+              href={zeptoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-lavender/40 bg-card py-2.5 text-xs font-semibold text-lavender-deep transition-all hover:border-lavender hover:bg-lavender-accent/30"
+            >
+              <ShoppingCart className="h-3.5 w-3.5" />
+              Buy on Zepto
+              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+            </a>
+          </div>
+        </div>
+      )}
+
+      {/* Order Panel */}
+      {expanded === "order" && (
+        <div className="border-t border-border/50 bg-lavender-light/50 px-5 py-5">
+          <h4 className="mb-3 text-sm font-bold text-foreground">
+            Find this meal nearby
+          </h4>
+          <div className="flex gap-2.5">
+            <a
+              href={zomatoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-lavender/40 bg-card py-3 text-xs font-semibold text-lavender-deep transition-all hover:border-lavender hover:bg-lavender-accent/30"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              Search on Zomato
+              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+            </a>
+            <a
+              href={swiggyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-lavender/40 bg-card py-3 text-xs font-semibold text-lavender-deep transition-all hover:border-lavender hover:bg-lavender-accent/30"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              Search on Swiggy
+              <ExternalLink className="h-3 w-3 text-muted-foreground" />
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Personalization Card                                               */
+/* ------------------------------------------------------------------ */
+
 function PersonalizationCard({ formData }: { formData: FormData }) {
-  const goals = formData.nutritionGoals.length > 0
-    ? formData.nutritionGoals.map((g) => g.toLowerCase()).join(", ")
-    : "your wellness goals"
+  const goals =
+    formData.nutritionGoals.length > 0
+      ? formData.nutritionGoals.map((g) => g.toLowerCase()).join(", ")
+      : "your wellness goals"
 
   const lifeStage = formData.biologicalStage || "your current life stage"
 
-  const conditions = formData.healthConditions.filter(
-    (c) => c !== "None" && c !== ""
-  )
-  const hasConditions = conditions.length > 0
-
   return (
-    <div className="mb-8 flex items-start gap-3 rounded-2xl border border-lavender-accent bg-lavender-accent/40 px-5 py-4">
+    <div className="mb-6 flex items-start gap-3 rounded-2xl border border-lavender-accent bg-lavender-accent/40 px-5 py-4">
       <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lavender/20">
         <Info className="h-3.5 w-3.5 text-lavender-deep" />
       </div>
       <div className="min-w-0 flex-1">
         <h4 className="text-sm font-bold text-foreground">
-          Why this plan works for you
+          Why these options work for you
         </h4>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          This plan is gently tailored for your {lifeStage}, supporting your
-          goals of {goals}. Meals are chosen to suit your{" "}
-          {formData.dietPreference?.toLowerCase() || "dietary"} preferences
-          {hasConditions ? (
-            <>
-              {" "}
-              while being mindful of {conditions.join(", ").toLowerCase()}
-            </>
-          ) : null}
-          . The focus is on nourishing balance, steady energy, and comfort in
-          everyday eating.
+          These meal options are gently tailored for your {lifeStage} and goals
+          of {goals}, supporting balanced nourishment in your daily routine.
         </p>
       </div>
     </div>
   )
 }
+
+/* ------------------------------------------------------------------ */
+/*  Profile Badge                                                      */
+/* ------------------------------------------------------------------ */
 
 function ProfileBadge({
   icon: Icon,
