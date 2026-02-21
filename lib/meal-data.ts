@@ -21,18 +21,17 @@ const VEG_IMAGE_MAP: Record<string, string> = {
 
 // Non-veg meal image map - absolute paths to non-veg images in /meals/nonveg/ folder
 const NON_VEG_IMAGE_MAP: Record<string, string> = {
-  "Masala Omelette + 1 Phulka": "/meals/nonveg/masala-omelette.jpg",
-  "Egg Poha": "/meals/nonveg/egg-bhurji.jpg",
-  "Egg Moong Dal Chilla": "/meals/nonveg/egg-curry.jpg",
-  "Chicken Tikka with Roti": "/meals/nonveg/grilled-chicken.jpg",
-  "Fish Biryani": "/meals/nonveg/fish-curry.jpg",
-  "Egg Bhurji with Roti": "/meals/nonveg/egg-bhurji.jpg",
+  "Masala Omelette + 1 Phulka": "/meals/nonveg/masala-omelette-with-roti.jpg",
+  "Egg Curry + Chilla": "/meals/nonveg/egg-curry-with-dosa.jpg",
+  "Chicken Tikka with Roti": "/meals/nonveg/grilled-chicken-with-roti.jpg",
+  "Fish Biryani": "/meals/nonveg/fish-biryani.jpg",
+  "Egg Bhurji with Roti": "/meals/nonveg/egg-bhurji-with-roti.jpg",
   "Chicken Vegetable Daliya": "/meals/nonveg/chicken-daliya.jpg",
-  "Grilled Fish + Red Rice": "/meals/nonveg/grilled-fish.jpg",
+  "Grilled Fish + Red Rice": "/meals/nonveg/grilled-fish-with-red-rice.jpg",
   "Chicken Millet Khichdi": "/meals/nonveg/chicken-khichdi.jpg",
-  "Egg Curry + 1 Phulka": "/meals/nonveg/egg-curry.jpg",
-  "Chicken Soup (Light)": "/meals/nonveg/chicken-soup.jpg",
-  "Fish Curry + Red Rice": "/meals/nonveg/fish-curry.jpg",
+  "Egg Curry + 1 Phulka": "/meals/nonveg/egg-curry-with-roti.jpg",
+  "Chicken Soup": "/meals/nonveg/chicken-soup.jpg",
+  "Fish Curry + Red Rice": "/meals/nonveg/fish-curry-with-red-rice.jpg",
 }
 
 // Helper to resolve meal image based on diet type - EXPORTED for use in components
