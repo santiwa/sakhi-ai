@@ -30,15 +30,26 @@ export interface FormData {
 export interface Recipe {
   id: string
   name: string
-  mealType: "breakfast" | "lunch" | "dinner" | "snack"
+  image: string
+  mealType: "breakfast" | "lunch" | "dinner" | "snack" | "dessert"
   servings: number
   prepTime: number
   cookTime: number
   note: string
   benefits: string[]
+  tags: string[]
   ingredients: IngredientsBySection[]
   steps: string[]
   tips: string[]
+  nutrition: {
+    calories: number
+    protein: number
+    calcium: number
+    iron: number
+    magnesium: number
+    potassium: number
+    fiber: number
+  }
 }
 
 export interface IngredientsBySection {

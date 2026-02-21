@@ -4,7 +4,7 @@ import { useState } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { OnboardingHeader } from "@/components/onboarding-header"
-import { Clock, Heart, BookOpen } from "lucide-react"
+import { Clock, UtensilsCrossed, Moon, Leaf, Cake } from "lucide-react"
 import { generateMealSuggestions } from "@/lib/meal-data"
 import type { FormData, Recipe } from "@/lib/meal-data"
 
@@ -18,26 +18,32 @@ const MEAL_TYPES = [
   {
     type: "breakfast",
     label: "Breakfast",
-    description: "Start your day right",
-    icon: "🌅",
+    subtext: "Start your day right",
+    icon: Clock,
   },
   {
     type: "lunch",
     label: "Lunch",
-    description: "Midday nourishment",
-    icon: "🍛",
+    subtext: "Balanced nourishment",
+    icon: UtensilsCrossed,
   },
   {
     type: "dinner",
     label: "Dinner",
-    description: "Evening meal",
-    icon: "🌙",
+    subtext: "Light & satisfying",
+    icon: Moon,
   },
   {
     type: "snack",
     label: "Snack",
-    description: "Quick energy boost",
-    icon: "🥜",
+    subtext: "Quick energy",
+    icon: Leaf,
+  },
+  {
+    type: "dessert",
+    label: "Dessert",
+    subtext: "Optional sweet treat",
+    icon: Cake,
   },
 ]
 
@@ -54,12 +60,11 @@ export function MealTypeSelector({
     setSelectedMealType(mealType)
     setIsLoading(true)
     
-    // Simulate loading delay for better UX
     await new Promise((resolve) => setTimeout(resolve, 600))
     
     const meals = generateMealSuggestions(
       formData,
-      mealType as "breakfast" | "lunch" | "dinner" | "snack",
+      mealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
       3
     )
     setSuggestions(meals)
@@ -71,6 +76,7 @@ export function MealTypeSelector({
     setSuggestions([])
   }
 
+  // Screen 4 - Meal Options
   if (selectedMealType && !isLoading) {
     const mealTypeLabel =
       MEAL_TYPES.find((m) => m.type === selectedMealType)?.label ||
@@ -79,95 +85,136 @@ export function MealTypeSelector({
     return (
       <main className="min-h-screen bg-lavender-light px-4 py-8 md:py-12">
         <div className="mx-auto max-w-2xl">
-          {/* Onboarding Header */}
           <OnboardingHeader
-            stepNumber={2}
-            totalSteps={3}
-            stepTitle="STEP 2 OF 3 — FOOD PREFERENCES"
+            stepNumber={3}
+            totalSteps={4}
+            stepTitle="STEP 3 OF 4 — MEAL SELECTION"
             onBack={handleBackFromSuggestions}
           />
 
-          {/* Card */}
-          <div className="rounded-3xl bg-card p-6 shadow-sm md:p-10">
+          <div className="rounded-3xl bg-card p-6 shadow-lg md:p-10">
             <h2 className="mb-2 text-2xl font-bold text-foreground md:text-3xl text-balance">
               Choose your {mealTypeLabel.toLowerCase()}
             </h2>
             <p className="mb-8 text-sm text-muted-foreground">
               Personalized options based on your profile
             </p>
-            {suggestions.map((meal, idx) => (
-              <button
-                key={meal.id}
-                onClick={() => onSelectMeal(meal, selectedMealType)}
-                className="flex items-start gap-4 rounded-2xl border border-lavender/30 bg-card p-4 text-left transition-all hover:border-lavender hover:shadow-md"
-              >
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
-                  <Image
-                    src="/images/meal-placeholder.jpg"
-                    alt={meal.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-foreground">{meal.name}</h3>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {meal.note}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {meal.benefits.slice(0, 2).map((benefit) => (
-                      <span
-                        key={benefit}
-                        className="inline-block rounded-full bg-lavender-accent/40 px-2 py-0.5 text-[10px] font-medium text-lavender-deep"
-                      >
-                        {benefit}
-                      </span>
-                    ))}
+
+            <div className="flex flex-col gap-4">
+              {suggestions.map((meal) => (
+                <button
+                  key={meal.id}
+                  onClick={() => onSelectMeal(meal, selectedMealType)}
+                  className="group flex items-start gap-4 rounded-xl border border-lavender/40 bg-white p-4 text-left transition-all hover:border-lavender hover:shadow-md active:scale-95"
+                >
+                  <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
+                    <Image
+                      src={meal.image || "/images/meal-placeholder.jpg"}
+                      alt={meal.name}
+                      fill
+                      className="object-cover"
+                    />
                   </div>
-                </div>
-              </button>
-            ))}
+
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold text-foreground text-base">
+                      {meal.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                      {meal.note}
+                    </p>
+
+                    {/* Nutrition Block */}
+                    <div className="mt-3 grid grid-cols-4 gap-2 text-[11px]">
+                      <div className="rounded bg-lavender-accent/30 px-1.5 py-1">
+                        <div className="font-semibold text-lavender-deep">
+                          {meal.nutrition.calories}
+                        </div>
+                        <div className="text-muted-foreground">cal</div>
+                      </div>
+                      <div className="rounded bg-lavender-accent/30 px-1.5 py-1">
+                        <div className="font-semibold text-lavender-deep">
+                          {meal.nutrition.protein}g
+                        </div>
+                        <div className="text-muted-foreground">protein</div>
+                      </div>
+                      <div className="rounded bg-lavender-accent/30 px-1.5 py-1">
+                        <div className="font-semibold text-lavender-deep">
+                          {meal.nutrition.iron}mg
+                        </div>
+                        <div className="text-muted-foreground">iron</div>
+                      </div>
+                      <div className="rounded bg-lavender-accent/30 px-1.5 py-1">
+                        <div className="font-semibold text-lavender-deep">
+                          {meal.nutrition.calcium}mg
+                        </div>
+                        <div className="text-muted-foreground">calcium</div>
+                      </div>
+                    </div>
+
+                    {/* Tags */}
+                    <div className="mt-2.5 flex flex-wrap gap-1">
+                      {meal.tags.slice(0, 3).map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-block rounded-full bg-lavender-accent/40 px-2 py-0.5 text-[10px] font-medium text-lavender-deep"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </main>
     )
   }
 
+  // Screen 3 - Meal Type Selector
   return (
     <main className="min-h-screen bg-lavender-light px-4 py-8 md:py-12">
-      <div className="mx-auto max-w-2xl">
-        {/* Onboarding Header */}
+      <div className="mx-auto max-w-xl">
         <OnboardingHeader
           stepNumber={2}
-          totalSteps={3}
-          stepTitle="STEP 2 OF 3 — FOOD PREFERENCES"
+          totalSteps={4}
+          stepTitle="STEP 2 OF 4 — MEAL TYPE"
           onBack={onBack}
         />
 
-        {/* Card */}
-        <div className="rounded-3xl bg-card p-6 shadow-sm md:p-10">
+        <div className="rounded-3xl bg-card p-6 shadow-lg md:p-10">
           <h2 className="mb-2 text-2xl font-bold text-foreground md:text-3xl text-balance">
             What are you hungry for?
           </h2>
-          <p className="mb-10 text-sm text-muted-foreground">
-            Choose a meal type to get personalized suggestions
+          <p className="mb-8 text-sm text-muted-foreground">
+            Choose a meal type to get personalized Indian suggestions
           </p>
-          {MEAL_TYPES.map((mealType) => (
-            <button
-              key={mealType.type}
-              onClick={() => handleSelectMealType(mealType.type)}
-              disabled={isLoading}
-              className="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-lavender/30 bg-card p-4 text-center transition-all hover:border-lavender hover:shadow-md disabled:opacity-50 md:p-6"
-            >
-              <div className="text-3xl md:text-4xl">{mealType.icon}</div>
-              <div>
-                <h3 className="font-bold text-foreground">{mealType.label}</h3>
-                <p className="text-xs text-muted-foreground">
-                  {mealType.description}
-                </p>
-              </div>
-            </button>
-          ))}
+
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            {MEAL_TYPES.map((mealType) => {
+              const Icon = mealType.icon
+              return (
+                <button
+                  key={mealType.type}
+                  onClick={() => handleSelectMealType(mealType.type)}
+                  disabled={isLoading}
+                  className="group flex flex-col items-center justify-center gap-3 rounded-2xl border border-lavender/40 bg-white p-4 text-center transition-all hover:border-lavender hover:shadow-md hover:bg-lavender-accent/20 active:scale-95 disabled:opacity-50"
+                >
+                  <Icon className="h-8 w-8 text-lavender" />
+                  <div>
+                    <h3 className="font-bold text-foreground text-sm">
+                      {mealType.label}
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground">
+                      {mealType.subtext}
+                    </p>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
     </main>
