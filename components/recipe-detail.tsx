@@ -1,0 +1,334 @@
+"use client"
+
+import { useState, useMemo } from "react"
+import Image from "next/image"
+import { Button } from "@/components/ui/button"
+import { ArrowLeft, ChevronDown, ShoppingCart, Utensils } from "lucide-react"
+import { toast } from "sonner"
+import type { Recipe, CartItem } from "@/lib/meal-data"
+
+interface RecipeDetailProps {
+  recipe: Recipe
+  mealType: string
+  onBack: () => void
+  onAddToCart?: (items: CartItem[]) => void
+}
+
+export function RecipeDetail({
+  recipe,
+  mealType,
+  onBack,
+  onAddToCart,
+}: RecipeDetailProps) {
+  const [servings, setServings] = useState(1)
+  const [cookAtHomeExpanded, setCookAtHomeExpanded] = useState(false)
+  const [orderNearbyExpanded, setOrderNearbyExpanded] = useState(false)
+  const [measurementUnit, setMeasurementUnit] = useState<"grams" | "cups">(
+    "grams"
+  )
+
+  const scaledIngredients = useMemo(() => {
+    return recipe.ingredients.map((section) => ({
+      ...section,
+      ingredients: section.ingredients.map((ing) => ({
+        ...ing,
+        qty: ing.qty * servings,
+      })),
+    }))
+  }, [recipe.ingredients, servings])
+
+  const allIngredientsFlat = scaledIngredients.flatMap((section) =>
+    section.ingredients.map((ing) => ({
+      ...ing,
+      section: section.section,
+    }))
+  )
+
+  const handleAddToCart = () => {
+    const cartItems: CartItem[] = allIngredientsFlat.map((ing) => ({
+      ingredient: ing.name,
+      quantity: ing.qty,
+      unit: ing.unit,
+      servings,
+      section: ing.section,
+    }))
+
+    if (onAddToCart) {
+      onAddToCart(cartItems)
+    }
+
+    toast.success(`Added ${servings} serving(s) to cart`)
+  }
+
+  const blinkitQuery = encodeURIComponent(
+    recipe.ingredients
+      .flatMap((s) => s.ingredients)
+      .map((i) => i.name)
+      .join(", ")
+  )
+
+  const zeptoQuery = blinkitQuery
+  const zomatoQuery = encodeURIComponent(recipe.name)
+  const swiggyQuery = zomatoQuery
+
+  return (
+    <main className="min-h-screen bg-lavender-light px-4 py-8">
+      <div className="mx-auto max-w-3xl">
+        {/* Back button */}
+        <button
+          onClick={onBack}
+          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </button>
+
+        {/* Hero Image */}
+        <div className="relative mb-6 h-64 w-full overflow-hidden rounded-2xl">
+          <Image
+            src="/images/meal-placeholder.jpg"
+            alt={recipe.name}
+            fill
+            className="object-cover"
+            priority
+          />
+        </div>
+
+        {/* Header */}
+        <div className="mb-8 rounded-2xl bg-card p-6">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            {recipe.name}
+          </h1>
+          <p className="text-sm text-muted-foreground mb-4">{recipe.note}</p>
+
+          {/* Quick Info */}
+          <div className="flex flex-wrap gap-4 mb-6">
+            <div className="flex items-center gap-2 text-sm">
+              <span className="font-semibold text-foreground">
+                {recipe.prepTime}
+              </span>
+              <span className="text-muted-foreground">min prep</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="font-semibold text-foreground">
+                {recipe.cookTime}
+              </span>
+              <span className="text-muted-foreground">min cook</span>
+            </div>
+          </div>
+
+          {/* Benefits */}
+          <div className="flex flex-wrap gap-2">
+            {recipe.benefits.map((benefit) => (
+              <span
+                key={benefit}
+                className="inline-block rounded-full bg-lavender-accent/40 px-3 py-1 text-xs font-medium text-lavender-deep"
+              >
+                {benefit}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Cook at Home Section */}
+        <div className="mb-4 rounded-2xl border border-lavender/30 bg-card overflow-hidden">
+          <button
+            onClick={() => setCookAtHomeExpanded(!cookAtHomeExpanded)}
+            className="flex w-full items-center justify-between p-6 hover:bg-lavender-accent/20 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <Utensils className="h-5 w-5 text-lavender" />
+              <h3 className="font-bold text-foreground">Cook at home</h3>
+            </div>
+            <ChevronDown
+              className={`h-5 w-5 text-muted-foreground transition-transform ${
+                cookAtHomeExpanded ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {cookAtHomeExpanded && (
+            <div className="border-t border-lavender/20 px-6 py-6">
+              {/* Servings & Unit Selector */}
+              <div className="mb-6 flex flex-wrap gap-4">
+                <div>
+                  <label className="text-sm font-semibold text-foreground">
+                    Servings
+                  </label>
+                  <div className="mt-2 flex gap-2">
+                    {[1, 2, 3, 4].map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => setServings(s)}
+                        className={`rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                          servings === s
+                            ? "bg-lavender text-card"
+                            : "border border-lavender/30 text-foreground hover:border-lavender"
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="text-sm font-semibold text-foreground">
+                    Measurements
+                  </label>
+                  <div className="mt-2 flex gap-2">
+                    {["grams", "cups"].map((unit) => (
+                      <button
+                        key={unit}
+                        onClick={() => setMeasurementUnit(unit as any)}
+                        className={`rounded-lg px-4 py-2 text-sm font-medium transition-all capitalize ${
+                          measurementUnit === unit
+                            ? "bg-lavender text-card"
+                            : "border border-lavender/30 text-foreground hover:border-lavender"
+                        }`}
+                      >
+                        {unit}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Ingredients by Section */}
+              <div className="space-y-6">
+                {scaledIngredients.map((section, sIdx) => (
+                  <div key={sIdx}>
+                    <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-lavender-dark">
+                      {section.section}
+                    </h4>
+                    <ul className="space-y-2">
+                      {section.ingredients.map((ing, iIdx) => (
+                        <li
+                          key={iIdx}
+                          className="flex justify-between text-sm text-foreground"
+                        >
+                          <span>{ing.name}</span>
+                          <span className="font-semibold text-lavender">
+                            {ing.qty} {ing.unit}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              {/* Cooking Steps */}
+              <div className="mt-8">
+                <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-lavender-dark">
+                  Steps
+                </h4>
+                <ol className="space-y-3">
+                  {recipe.steps.map((step, idx) => (
+                    <li key={idx} className="flex gap-3 text-sm text-foreground">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-lavender-accent text-xs font-bold text-lavender-deep">
+                        {idx + 1}
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {/* Tips */}
+              {recipe.tips.length > 0 && (
+                <div className="mt-8">
+                  <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-lavender-dark">
+                    Chef's Tips
+                  </h4>
+                  <ul className="space-y-2">
+                    {recipe.tips.map((tip, idx) => (
+                      <li
+                        key={idx}
+                        className="text-xs leading-relaxed text-muted-foreground italic"
+                      >
+                        • {tip}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Shopping Links */}
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href={`https://blinkit.com/s?q=${blinkitQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 rounded-lg border border-lavender/30 bg-lavender-accent/30 px-4 py-3 text-center text-sm font-medium text-lavender-deep hover:border-lavender transition-all"
+                >
+                  Buy on Blinkit
+                </a>
+                <a
+                  href={`https://www.zeptonow.com/search?q=${zeptoQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 rounded-lg border border-lavender/30 bg-lavender-accent/30 px-4 py-3 text-center text-sm font-medium text-lavender-deep hover:border-lavender transition-all"
+                >
+                  Buy on Zepto
+                </a>
+              </div>
+
+              {/* Add to Cart Button */}
+              <Button
+                onClick={handleAddToCart}
+                className="mt-4 w-full gap-2 rounded-xl bg-lavender-deep py-5 font-bold text-card hover:bg-lavender-deep/90"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                Add {servings} serving(s) to cart
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Order Nearby Section */}
+        <div className="rounded-2xl border border-lavender/30 bg-card overflow-hidden">
+          <button
+            onClick={() => setOrderNearbyExpanded(!orderNearbyExpanded)}
+            className="flex w-full items-center justify-between p-6 hover:bg-lavender-accent/20 transition-colors"
+          >
+            <div className="flex items-center gap-3">
+              <ShoppingCart className="h-5 w-5 text-lavender" />
+              <h3 className="font-bold text-foreground">Order nearby</h3>
+            </div>
+            <ChevronDown
+              className={`h-5 w-5 text-muted-foreground transition-transform ${
+                orderNearbyExpanded ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {orderNearbyExpanded && (
+            <div className="border-t border-lavender/20 px-6 py-6">
+              <p className="mb-4 text-sm text-muted-foreground">
+                Find {recipe.name} on your favourite food delivery platform
+              </p>
+              <div className="flex flex-col gap-3">
+                <a
+                  href={`https://www.zomato.com/search?query=${zomatoQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-center text-sm font-medium text-orange-700 hover:bg-orange-100 transition-all"
+                >
+                  Search on Zomato
+                </a>
+                <a
+                  href={`https://www.swiggy.com/search?query=${swiggyQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-700 hover:bg-red-100 transition-all"
+                >
+                  Search on Swiggy
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </main>
+  )
+}

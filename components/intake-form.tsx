@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { ArrowLeft, ChevronDown, X } from "lucide-react"
+import { ArrowLeft, ChevronDown, X, Loader } from "lucide-react"
 import type { FormData } from "@/lib/meal-data"
 
 interface IntakeFormProps {
@@ -58,6 +58,16 @@ const NUTRITION_GOALS = [
   "Anti-inflammatory support",
 ]
 
+const FOOD_ALLERGIES = [
+  "Dairy",
+  "Eggs",
+  "Nuts",
+  "Gluten",
+  "Sesame",
+  "Shellfish",
+  "Soy",
+]
+
 interface ValidationErrors {
   age?: string
   height?: string
@@ -67,7 +77,6 @@ interface ValidationErrors {
   healthConditions?: string
   nutritionGoals?: string
   dietPreference?: string
-  planDuration?: string
 }
 
 function MultiSelectDropdown({
@@ -116,8 +125,8 @@ function MultiSelectDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex w-full min-h-11 items-center justify-between rounded-xl border bg-card px-4 py-2.5 text-left text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-lavender ${
-          error ? "border-destructive" : "border-border"
+        className={`flex w-full min-h-11 items-center justify-between rounded-xl border bg-lavender-accent/40 px-4 py-2.5 text-left text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-lavender ${
+          error ? "border-destructive" : "border-lavender/30"
         }`}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
@@ -161,7 +170,7 @@ function MultiSelectDropdown({
             onClick={() => setIsOpen(false)}
           />
           <div
-            className="absolute z-50 mt-1 w-full rounded-xl border border-border bg-card p-1.5 shadow-lg"
+            className="absolute z-50 mt-1 w-full rounded-xl border border-lavender/30 bg-lavender-accent/40 p-1.5 shadow-lg"
             role="listbox"
             aria-multiselectable="true"
           >
@@ -172,17 +181,17 @@ function MultiSelectDropdown({
                 role="option"
                 aria-selected={selected.includes(option)}
                 onClick={() => toggleOption(option)}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-lavender-light ${
+                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
                   selected.includes(option)
-                    ? "bg-lavender-accent/60 font-medium text-lavender-deep"
-                    : "text-foreground"
+                    ? "bg-lavender-accent/80 font-medium text-lavender-deep"
+                    : "text-foreground hover:bg-lavender-accent/50"
                 }`}
               >
                 <span
                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                     selected.includes(option)
                       ? "border-lavender bg-lavender text-card"
-                      : "border-border"
+                      : "border-lavender/30"
                   }`}
                 >
                   {selected.includes(option) && (
@@ -240,8 +249,8 @@ function SelectDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex w-full min-h-11 items-center justify-between rounded-xl border bg-card px-4 py-2.5 text-left text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-lavender ${
-          error ? "border-destructive" : "border-border"
+        className={`flex w-full min-h-11 items-center justify-between rounded-xl border bg-lavender-accent/40 px-4 py-2.5 text-left text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-lavender ${
+          error ? "border-destructive" : "border-lavender/30"
         }`}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
@@ -263,7 +272,7 @@ function SelectDropdown({
             onClick={() => setIsOpen(false)}
           />
           <div
-            className="absolute z-50 mt-1 w-full rounded-xl border border-border bg-card p-1.5 shadow-lg"
+            className="absolute z-50 mt-1 w-full rounded-xl border border-lavender/30 bg-lavender-accent/40 p-1.5 shadow-lg"
             role="listbox"
           >
             {options.map((option) => (
@@ -276,10 +285,10 @@ function SelectDropdown({
                   onChange(option)
                   setIsOpen(false)
                 }}
-                className={`flex w-full items-center rounded-lg px-3 py-2 text-sm transition-colors hover:bg-lavender-light ${
+                className={`flex w-full items-center rounded-lg px-3 py-2 text-sm transition-colors ${
                   value === option
-                    ? "bg-lavender-accent/60 font-medium text-lavender-deep"
-                    : "text-foreground"
+                    ? "bg-lavender-accent/80 font-medium text-lavender-deep"
+                    : "text-foreground hover:bg-lavender-accent/50"
                 }`}
               >
                 {option}
@@ -305,9 +314,9 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
   const [healthConditions, setHealthConditions] = useState<string[]>([])
   const [nutritionGoals, setNutritionGoals] = useState<string[]>([])
   const [dietPreference, setDietPreference] = useState("")
-  const [foodAllergies, setFoodAllergies] = useState("")
-  const [planDuration, setPlanDuration] = useState<number>(0)
+  const [foodAllergies, setFoodAllergies] = useState<string[]>([])
   const [errors, setErrors] = useState<ValidationErrors>({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const bioStageOptions = lifeRole ? BIO_STAGES_MAP[lifeRole] || [] : []
 
@@ -346,29 +355,31 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
     if (!dietPreference) {
       newErrors.dietPreference = "Please select your diet preference"
     }
-    if (planDuration === 0) {
-      newErrors.planDuration = "Please select a plan duration"
-    }
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validate()) return
 
-    onSubmit({
-      age: parseInt(age),
-      height: parseInt(height),
-      weight: parseInt(weight),
-      lifeRole,
-      biologicalStage,
-      healthConditions,
-      nutritionGoals,
-      dietPreference,
-      foodAllergies,
-      planDuration,
-    })
+    setIsSubmitting(true)
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      onSubmit({
+        age: parseInt(age),
+        height: parseInt(height),
+        weight: parseInt(weight),
+        lifeRole,
+        biologicalStage,
+        healthConditions,
+        nutritionGoals,
+        dietPreference,
+        foodAllergies,
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -377,7 +388,8 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
         {/* Back button */}
         <button
           onClick={onBack}
-          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          disabled={isSubmitting}
+          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
         >
           <ArrowLeft className="h-4 w-4" />
           Back
@@ -389,7 +401,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
             Tell us about you
           </h2>
           <p className="mb-2 text-sm text-muted-foreground leading-relaxed">
-            We will use this to create a nutrition plan tailored to your unique needs.
+            We will use this to create meal suggestions tailored to your unique needs.
           </p>
           <p className="mb-8 text-xs text-muted-foreground/70 leading-relaxed">
             This plan is educational and not medical advice. Always consult a qualified professional for medical conditions.
@@ -417,8 +429,9 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                     max={65}
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
-                    className={`rounded-xl border bg-card shadow-sm ${
-                      errors.age ? "border-destructive" : "border-border"
+                    disabled={isSubmitting}
+                    className={`rounded-xl border bg-lavender-accent/40 shadow-sm ${
+                      errors.age ? "border-destructive" : "border-lavender/30"
                     }`}
                   />
                   {errors.age && (
@@ -442,8 +455,9 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                     max={170}
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
-                    className={`rounded-xl border bg-card shadow-sm ${
-                      errors.height ? "border-destructive" : "border-border"
+                    disabled={isSubmitting}
+                    className={`rounded-xl border bg-lavender-accent/40 shadow-sm ${
+                      errors.height ? "border-destructive" : "border-lavender/30"
                     }`}
                   />
                   {errors.height && (
@@ -467,8 +481,9 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                     max={140}
                     value={weight}
                     onChange={(e) => setWeight(e.target.value)}
-                    className={`rounded-xl border bg-card shadow-sm ${
-                      errors.weight ? "border-destructive" : "border-border"
+                    disabled={isSubmitting}
+                    className={`rounded-xl border bg-lavender-accent/40 shadow-sm ${
+                      errors.weight ? "border-destructive" : "border-lavender/30"
                     }`}
                   />
                   {errors.weight && (
@@ -537,12 +552,12 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
               />
             </section>
 
-            {/* SECTION E - Diet */}
+            {/* SECTION E - Diet & Allergies */}
             <section>
               <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-lavender-dark">
-                Diet
+                Diet & Allergies
               </h3>
-              <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-6">
                 <div>
                   <Label className="mb-3 block text-sm font-semibold text-foreground">
                     Diet preference
@@ -550,7 +565,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                   <RadioGroup
                     value={dietPreference}
                     onValueChange={setDietPreference}
-                    className="flex gap-4"
+                    className="flex gap-3"
                   >
                     {["Vegetarian", "Non-vegetarian"].map((option) => (
                       <label
@@ -558,7 +573,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                         className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium transition-all ${
                           dietPreference === option
                             ? "border-lavender bg-lavender-accent/50 text-lavender-deep shadow-sm"
-                            : "border-border bg-card text-foreground hover:border-lavender/50"
+                            : "border-lavender/30 bg-lavender-accent/30 text-foreground hover:border-lavender/50"
                         }`}
                       >
                         <RadioGroupItem value={option} className="sr-only" />
@@ -584,79 +599,53 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                   )}
                 </div>
                 <div>
-                  <Label
-                    htmlFor="allergies"
-                    className="mb-2 block text-sm font-semibold text-foreground"
-                  >
+                  <Label className="mb-3 block text-sm font-semibold text-foreground">
                     Food allergies (optional)
                   </Label>
-                  <Input
-                    id="allergies"
-                    type="text"
-                    placeholder="e.g. dairy, nuts, gluten..."
-                    value={foodAllergies}
-                    onChange={(e) => setFoodAllergies(e.target.value)}
-                    className="rounded-xl border border-border bg-card shadow-sm"
-                  />
+                  <div className="flex flex-wrap gap-2">
+                    {FOOD_ALLERGIES.map((allergy) => (
+                      <button
+                        key={allergy}
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={() => {
+                          if (foodAllergies.includes(allergy)) {
+                            setFoodAllergies(
+                              foodAllergies.filter((a) => a !== allergy)
+                            )
+                          } else {
+                            setFoodAllergies([...foodAllergies, allergy])
+                          }
+                        }}
+                        className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
+                          foodAllergies.includes(allergy)
+                            ? "border-lavender bg-lavender text-card"
+                            : "border-lavender/30 bg-lavender-accent/30 text-foreground hover:border-lavender/50"
+                        } disabled:opacity-50`}
+                      >
+                        {allergy}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </section>
 
-            {/* SECTION F - Plan Duration */}
-            <section>
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-lavender-dark">
-                Plan Duration
-              </h3>
-              <Label className="mb-3 block text-sm font-semibold text-foreground">
-                How many days?
-              </Label>
-              <div className="grid grid-cols-3 gap-3">
-                {[1, 3, 7].map((days) => (
-                  <button
-                    key={days}
-                    type="button"
-                    onClick={() => setPlanDuration(days)}
-                    className={`flex flex-col items-center justify-center rounded-2xl border-2 px-4 py-5 text-center transition-all ${
-                      planDuration === days
-                        ? "border-lavender bg-lavender-accent/50 shadow-md"
-                        : "border-border bg-card hover:border-lavender/50 hover:shadow-sm"
-                    }`}
-                  >
-                    <span
-                      className={`text-2xl font-bold ${
-                        planDuration === days
-                          ? "text-lavender-deep"
-                          : "text-foreground"
-                      }`}
-                    >
-                      {days}
-                    </span>
-                    <span
-                      className={`text-xs font-medium ${
-                        planDuration === days
-                          ? "text-lavender-dark"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      {days === 1 ? "day" : "days"}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {errors.planDuration && (
-                <p className="mt-1.5 text-xs font-medium text-destructive">
-                  {errors.planDuration}
-                </p>
-              )}
-            </section>
-
-            {/* Submit */}
+            {/* Submit button */}
             <Button
               onClick={handleSubmit}
+              disabled={isSubmitting}
               size="lg"
-              className="w-full rounded-2xl bg-lavender py-6 text-base font-semibold text-card shadow-lg transition-all hover:bg-lavender-dark hover:shadow-xl"
+              className="mt-4 w-full gap-2 rounded-2xl bg-lavender-deep py-7 text-base font-bold text-card hover:bg-lavender-deep/90"
             >
-              Generate my meal plan
+              {isSubmitting ? (
+                <>
+                  <Loader className="h-4 w-4 animate-spin" />
+                  Creating your profile...
+                </>
+              ) : (
+                "Next: Choose your meal"
+              )}
             </Button>
           </div>
         </div>

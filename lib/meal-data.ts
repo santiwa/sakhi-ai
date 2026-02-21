@@ -24,15 +24,40 @@ export interface FormData {
   healthConditions: string[]
   nutritionGoals: string[]
   dietPreference: string
-  foodAllergies: string
-  planDuration: number
+  foodAllergies: string[]
+}
+
+export interface Recipe {
+  id: string
+  name: string
+  mealType: "breakfast" | "lunch" | "dinner" | "snack"
+  servings: number
+  prepTime: number
+  cookTime: number
+  note: string
+  benefits: string[]
+  ingredients: IngredientsBySection[]
+  steps: string[]
+  tips: string[]
+}
+
+export interface IngredientsBySection {
+  section: string
+  ingredients: Ingredient[]
+}
+
+export interface CartItem {
+  ingredient: string
+  quantity: number
+  unit: string
+  servings: number
+  section: string
 }
 
 export interface Ingredient {
   name: string
-  baseQty: string
+  qty: number
   unit: string
-  scalable: boolean
 }
 
 export interface MealSuggestion {
@@ -63,169 +88,487 @@ const dayFocusOptions = [
 interface MealData {
   name: string
   note: string
+  benefits: string[]
+  prepTime: number
+  cookTime: number
   tip: string
-  ingredients: Ingredient[]
+  ingredients: IngredientsBySection[]
+  steps: string[]
 }
 
 const vegMeals: MealData[] = [
   {
     name: "Vegetable Poha",
     note: "Light, iron-rich start to your morning",
+    benefits: ["High in iron", "Low in calories", "Gluten-free"],
+    prepTime: 5,
+    cookTime: 10,
     tip: "Soak poha for just 2 minutes to keep it fluffy",
     ingredients: [
-      { name: "Poha (flattened rice)", baseQty: "50", unit: "g", scalable: true },
-      { name: "Onion, chopped", baseQty: "30", unit: "g", scalable: true },
-      { name: "Peanuts", baseQty: "10", unit: "g", scalable: true },
-      { name: "Curry leaves", baseQty: "5", unit: "leaves", scalable: false },
-      { name: "Turmeric", baseQty: "1/4", unit: "tsp", scalable: false },
-      { name: "Mustard seeds", baseQty: "1/2", unit: "tsp", scalable: false },
-      { name: "Lemon juice", baseQty: "1", unit: "tsp", scalable: false },
+      {
+        section: "Dry Goods",
+        ingredients: [
+          { name: "Poha (flattened rice)", qty: 50, unit: "g" },
+          { name: "Peanuts", qty: 10, unit: "g" },
+        ],
+      },
+      {
+        section: "Vegetables & Spices",
+        ingredients: [
+          { name: "Onion, chopped", qty: 30, unit: "g" },
+          { name: "Curry leaves", qty: 5, unit: "leaves" },
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+          { name: "Mustard seeds", qty: 0.5, unit: "tsp" },
+        ],
+      },
+      {
+        section: "Condiments",
+        ingredients: [
+          { name: "Lemon juice", qty: 1, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Rinse poha with water. Soak for 2 minutes, then drain well.",
+      "Heat oil in a pan. Add mustard seeds and let them crackle.",
+      "Add onions, curry leaves, and turmeric. Sauté until onions are golden.",
+      "Add peanuts and sauté for 30 seconds.",
+      "Add soaked poha and mix gently for 2–3 minutes.",
+      "Finish with lemon juice and salt. Serve hot.",
     ],
   },
   {
     name: "Moong Dal Chilla",
     note: "Protein-packed savoury pancake",
+    benefits: ["High protein", "Gut-friendly", "Quick meal"],
+    prepTime: 35,
+    cookTime: 10,
     tip: "Let batter ferment 30 mins for better texture",
     ingredients: [
-      { name: "Moong dal (soaked)", baseQty: "60", unit: "g", scalable: true },
-      { name: "Onion, finely diced", baseQty: "25", unit: "g", scalable: true },
-      { name: "Green chilli", baseQty: "1", unit: "pc", scalable: false },
-      { name: "Coriander leaves", baseQty: "10", unit: "g", scalable: true },
-      { name: "Cumin powder", baseQty: "1/4", unit: "tsp", scalable: false },
-      { name: "Salt", baseQty: "", unit: "to taste", scalable: false },
+      {
+        section: "Dry Goods",
+        ingredients: [
+          { name: "Moong dal (soaked)", qty: 60, unit: "g" },
+        ],
+      },
+      {
+        section: "Vegetables & Spices",
+        ingredients: [
+          { name: "Onion, finely diced", qty: 25, unit: "g" },
+          { name: "Green chilli", qty: 1, unit: "pc" },
+          { name: "Coriander leaves", qty: 10, unit: "g" },
+          { name: "Cumin powder", qty: 0.25, unit: "tsp" },
+          { name: "Salt", qty: 0, unit: "to taste" },
+        ],
+      },
+    ],
+    steps: [
+      "Grind soaked moong dal with minimal water to make a thick batter.",
+      "Let batter ferment for 30 minutes for fluffier texture.",
+      "Mix in chopped onion, green chilli, coriander, and cumin powder.",
+      "Heat ghee on a griddle or pan over medium heat.",
+      "Pour 1/3 cup batter and spread gently into a circular shape.",
+      "Cook until golden on both sides (2–3 minutes per side).",
+      "Serve hot with green chutney or yoghurt.",
     ],
   },
   {
     name: "Ragi Dosa with Chutney",
     note: "Calcium-rich traditional breakfast",
+    benefits: ["High in calcium", "Aids digestion", "Energy-boosting"],
+    prepTime: 10,
+    cookTime: 15,
     tip: "Add a little rice flour for crispier dosa",
     ingredients: [
-      { name: "Ragi flour", baseQty: "40", unit: "g", scalable: true },
-      { name: "Rice flour", baseQty: "15", unit: "g", scalable: true },
-      { name: "Buttermilk", baseQty: "80", unit: "ml", scalable: true },
-      { name: "Coconut chutney", baseQty: "30", unit: "g", scalable: true },
-      { name: "Cumin seeds", baseQty: "1/4", unit: "tsp", scalable: false },
-      { name: "Salt", baseQty: "", unit: "to taste", scalable: false },
+      {
+        section: "Dry Goods",
+        ingredients: [
+          { name: "Ragi flour", qty: 40, unit: "g" },
+          { name: "Rice flour", qty: 15, unit: "g" },
+        ],
+      },
+      {
+        section: "Dairy & Condiments",
+        ingredients: [
+          { name: "Buttermilk", qty: 80, unit: "ml" },
+          { name: "Coconut chutney", qty: 30, unit: "g" },
+        ],
+      },
+      {
+        section: "Spices",
+        ingredients: [
+          { name: "Cumin seeds", qty: 0.25, unit: "tsp" },
+          { name: "Salt", qty: 0, unit: "to taste" },
+        ],
+      },
+    ],
+    steps: [
+      "Mix ragi flour and rice flour in a bowl.",
+      "Add buttermilk gradually and whisk to make a smooth batter.",
+      "Add cumin seeds and salt. Let rest for 5 minutes.",
+      "Heat ghee on a griddle over medium-high heat.",
+      "Pour batter and spread thin with the back of a spoon.",
+      "Cook until edges curl (1–2 minutes), then flip and cook the other side.",
+      "Serve hot with chutney or sambhar.",
     ],
   },
   {
     name: "Palak Paneer with Roti",
     note: "Iron and calcium powerhouse lunch",
+    benefits: ["Iron-rich", "Calcium boost", "Protein-packed"],
+    prepTime: 15,
+    cookTime: 20,
     tip: "Blanch spinach in ice water to keep colour bright",
     ingredients: [
-      { name: "Spinach", baseQty: "100", unit: "g", scalable: true },
-      { name: "Paneer", baseQty: "60", unit: "g", scalable: true },
-      { name: "Onion", baseQty: "30", unit: "g", scalable: true },
-      { name: "Tomato", baseQty: "40", unit: "g", scalable: true },
-      { name: "Whole wheat roti", baseQty: "2", unit: "pcs", scalable: true },
-      { name: "Ghee", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Ginger-garlic paste", baseQty: "1", unit: "tsp", scalable: false },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Spinach", qty: 100, unit: "g" },
+          { name: "Onion", qty: 30, unit: "g" },
+          { name: "Tomato", qty: 40, unit: "g" },
+        ],
+      },
+      {
+        section: "Dairy & Proteins",
+        ingredients: [
+          { name: "Paneer", qty: 60, unit: "g" },
+          { name: "Whole wheat roti", qty: 2, unit: "pcs" },
+          { name: "Ghee", qty: 1, unit: "tsp" },
+        ],
+      },
+      {
+        section: "Spices & Aromatics",
+        ingredients: [
+          { name: "Ginger-garlic paste", qty: 1, unit: "tsp" },
+          { name: "Cumin seeds", qty: 0.5, unit: "tsp" },
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Blanch spinach for 2 minutes, cool in ice water, then blend to a paste.",
+      "Cube paneer and cook in ghee until light golden. Set aside.",
+      "In the same pan, temper cumin seeds. Add ginger-garlic paste.",
+      "Add onion and tomato. Cook until soft (5 minutes).",
+      "Add spinach paste and cook for 3 minutes. Add cooked paneer.",
+      "Season with turmeric and salt. Simmer for 5 minutes.",
+      "Serve hot with warm rotis.",
     ],
   },
   {
     name: "Dal Tadka with Brown Rice",
     note: "Complete protein with whole grains",
+    benefits: ["Complete protein", "High fiber", "Digestive support"],
+    prepTime: 10,
+    cookTime: 30,
     tip: "Temper with ghee at the end for better aroma",
     ingredients: [
-      { name: "Toor dal", baseQty: "50", unit: "g", scalable: true },
-      { name: "Brown rice", baseQty: "60", unit: "g", scalable: true },
-      { name: "Onion", baseQty: "25", unit: "g", scalable: true },
-      { name: "Tomato", baseQty: "30", unit: "g", scalable: true },
-      { name: "Ghee", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Cumin & mustard seeds", baseQty: "1/2", unit: "tsp each", scalable: false },
-      { name: "Turmeric", baseQty: "1/4", unit: "tsp", scalable: false },
+      {
+        section: "Grains & Legumes",
+        ingredients: [
+          { name: "Toor dal", qty: 50, unit: "g" },
+          { name: "Brown rice", qty: 60, unit: "g" },
+        ],
+      },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Onion", qty: 25, unit: "g" },
+          { name: "Tomato", qty: 30, unit: "g" },
+        ],
+      },
+      {
+        section: "Spices & Oil",
+        ingredients: [
+          { name: "Ghee", qty: 1, unit: "tsp" },
+          { name: "Cumin seeds", qty: 0.5, unit: "tsp" },
+          { name: "Mustard seeds", qty: 0.5, unit: "tsp" },
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Cook dal and rice separately until soft.",
+      "In a pan, heat ghee and temper cumin and mustard seeds.",
+      "Add onions and cook until golden. Add tomato and turmeric.",
+      "Combine cooked dal and rice. Mix well.",
+      "Serve hot with a drizzle of ghee.",
     ],
   },
   {
     name: "Rajma Chawal",
     note: "Iron and fiber-rich comfort meal",
+    benefits: ["Iron boost", "Fiber-rich", "Budget-friendly"],
+    prepTime: 20,
+    cookTime: 40,
     tip: "Soak rajma overnight for even cooking",
     ingredients: [
-      { name: "Rajma (kidney beans)", baseQty: "60", unit: "g", scalable: true },
-      { name: "Basmati rice", baseQty: "50", unit: "g", scalable: true },
-      { name: "Onion", baseQty: "30", unit: "g", scalable: true },
-      { name: "Tomato", baseQty: "40", unit: "g", scalable: true },
-      { name: "Ginger-garlic paste", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Red chilli powder", baseQty: "1/4", unit: "tsp", scalable: false },
-      { name: "Coriander leaves", baseQty: "", unit: "for garnish", scalable: false },
+      {
+        section: "Grains & Legumes",
+        ingredients: [
+          { name: "Rajma (kidney beans)", qty: 60, unit: "g" },
+          { name: "Basmati rice", qty: 50, unit: "g" },
+        ],
+      },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Onion", qty: 30, unit: "g" },
+          { name: "Tomato", qty: 40, unit: "g" },
+        ],
+      },
+      {
+        section: "Spices & Aromatics",
+        ingredients: [
+          { name: "Ginger-garlic paste", qty: 1, unit: "tsp" },
+          { name: "Red chilli powder", qty: 0.25, unit: "tsp" },
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+          { name: "Cumin powder", qty: 0.5, unit: "tsp" },
+        ],
+      },
+      {
+        section: "Garnish",
+        ingredients: [
+          { name: "Coriander leaves", qty: 0, unit: "for garnish" },
+        ],
+      },
+    ],
+    steps: [
+      "Soak rajma overnight. Cook until tender.",
+      "Cook rice separately.",
+      "In a pan, sauté onion until golden. Add ginger-garlic paste.",
+      "Add tomato and spices. Cook until soft.",
+      "Add cooked rajma and mix well. Simmer for 5 minutes.",
+      "Serve rajma over rice. Garnish with fresh coriander.",
     ],
   },
   {
     name: "Chole with Jeera Rice",
     note: "Protein-rich comfort food",
+    benefits: ["High protein", "Budget-friendly", "Satiety boost"],
+    prepTime: 20,
+    cookTime: 35,
     tip: "Add tea leaves while boiling chana for deeper colour",
     ingredients: [
-      { name: "Chickpeas (soaked)", baseQty: "60", unit: "g", scalable: true },
-      { name: "Basmati rice", baseQty: "50", unit: "g", scalable: true },
-      { name: "Onion", baseQty: "30", unit: "g", scalable: true },
-      { name: "Tomato puree", baseQty: "40", unit: "ml", scalable: true },
-      { name: "Chole masala", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Cumin seeds", baseQty: "1/2", unit: "tsp", scalable: false },
+      {
+        section: "Grains & Legumes",
+        ingredients: [
+          { name: "Chickpeas (soaked)", qty: 60, unit: "g" },
+          { name: "Basmati rice", qty: 50, unit: "g" },
+        ],
+      },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Onion", qty: 30, unit: "g" },
+          { name: "Tomato puree", qty: 40, unit: "ml" },
+        ],
+      },
+      {
+        section: "Spices",
+        ingredients: [
+          { name: "Chole masala", qty: 1, unit: "tsp" },
+          { name: "Cumin seeds", qty: 0.5, unit: "tsp" },
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Cook chickpeas until tender.",
+      "Cook rice with cumin seeds.",
+      "Sauté onions until golden. Add tomato puree and masala.",
+      "Add cooked chickpeas and simmer for 5 minutes.",
+      "Serve over rice.",
     ],
   },
   {
     name: "Vegetable Stew with Appam",
     note: "South Indian comfort with coconut goodness",
+    benefits: ["Creamy texture", "Mild spices", "Comfort food"],
+    prepTime: 15,
+    cookTime: 20,
     tip: "Use thick coconut milk at the end for creaminess",
     ingredients: [
-      { name: "Mixed vegetables", baseQty: "100", unit: "g", scalable: true },
-      { name: "Coconut milk", baseQty: "80", unit: "ml", scalable: true },
-      { name: "Appam (ready or batter)", baseQty: "2", unit: "pcs", scalable: true },
-      { name: "Green cardamom", baseQty: "2", unit: "pods", scalable: false },
-      { name: "Black pepper", baseQty: "1/4", unit: "tsp", scalable: false },
-      { name: "Curry leaves", baseQty: "5", unit: "leaves", scalable: false },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Mixed vegetables", qty: 100, unit: "g" },
+          { name: "Onion", qty: 25, unit: "g" },
+        ],
+      },
+      {
+        section: "Dairy & Condiments",
+        ingredients: [
+          { name: "Coconut milk", qty: 80, unit: "ml" },
+          { name: "Appam (ready or batter)", qty: 2, unit: "pcs" },
+        ],
+      },
+      {
+        section: "Spices",
+        ingredients: [
+          { name: "Green cardamom", qty: 2, unit: "pods" },
+          { name: "Black pepper", qty: 0.25, unit: "tsp" },
+          { name: "Curry leaves", qty: 5, unit: "leaves" },
+        ],
+      },
+    ],
+    steps: [
+      "Heat oil and sauté onion with curry leaves.",
+      "Add mixed vegetables and cook for 5 minutes.",
+      "Add coconut milk, cardamom, and pepper.",
+      "Simmer until vegetables are tender.",
+      "Serve hot over warm appams.",
     ],
   },
   {
     name: "Methi Thepla with Curd",
     note: "Iron-rich flatbread dinner",
+    benefits: ["Iron-rich", "Fenugreek benefits", "Nutrient-dense"],
+    prepTime: 20,
+    cookTime: 15,
     tip: "Add a little oil to the dough for softer theplas",
     ingredients: [
-      { name: "Whole wheat flour", baseQty: "50", unit: "g", scalable: true },
-      { name: "Fresh fenugreek leaves", baseQty: "30", unit: "g", scalable: true },
-      { name: "Curd", baseQty: "60", unit: "g", scalable: true },
-      { name: "Turmeric", baseQty: "1/4", unit: "tsp", scalable: false },
-      { name: "Chilli powder", baseQty: "1/4", unit: "tsp", scalable: false },
-      { name: "Oil for cooking", baseQty: "1", unit: "tsp", scalable: false },
+      {
+        section: "Grains & Flours",
+        ingredients: [
+          { name: "Whole wheat flour", qty: 50, unit: "g" },
+          { name: "Fresh fenugreek leaves", qty: 30, unit: "g" },
+        ],
+      },
+      {
+        section: "Dairy",
+        ingredients: [
+          { name: "Curd", qty: 60, unit: "g" },
+        ],
+      },
+      {
+        section: "Spices",
+        ingredients: [
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+          { name: "Chilli powder", qty: 0.25, unit: "tsp" },
+          { name: "Cumin powder", qty: 0.25, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Mix flour with finely chopped methi leaves.",
+      "Add curd and spices to form a dough.",
+      "Knead well and let rest for 30 minutes.",
+      "Roll into thin rounds.",
+      "Cook on a griddle until golden spots appear.",
+      "Serve hot with curd and pickles.",
     ],
   },
   {
     name: "Paneer Tikka Wrap",
     note: "Protein-packed handheld meal",
+    benefits: ["High protein", "Quick meal", "Calcium-rich"],
+    prepTime: 25,
+    cookTime: 10,
     tip: "Marinate paneer for at least 20 minutes",
     ingredients: [
-      { name: "Paneer cubes", baseQty: "70", unit: "g", scalable: true },
-      { name: "Whole wheat wrap", baseQty: "1", unit: "pc", scalable: true },
-      { name: "Yoghurt (for marinade)", baseQty: "30", unit: "g", scalable: true },
-      { name: "Bell pepper", baseQty: "30", unit: "g", scalable: true },
-      { name: "Onion slices", baseQty: "20", unit: "g", scalable: true },
-      { name: "Tikka masala", baseQty: "1", unit: "tsp", scalable: false },
+      {
+        section: "Proteins",
+        ingredients: [
+          { name: "Paneer cubes", qty: 70, unit: "g" },
+          { name: "Whole wheat wrap", qty: 1, unit: "pc" },
+        ],
+      },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Bell pepper", qty: 30, unit: "g" },
+          { name: "Onion slices", qty: 20, unit: "g" },
+          { name: "Cucumber", qty: 25, unit: "g" },
+        ],
+      },
+      {
+        section: "Dairy & Spices",
+        ingredients: [
+          { name: "Yoghurt (for marinade)", qty: 30, unit: "g" },
+          { name: "Tikka masala", qty: 1, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Mix paneer with yoghurt, tikka masala. Marinate for 20 minutes.",
+      "Thread marinated paneer onto skewers with bell pepper and onion.",
+      "Grill or cook in an oven until slightly charred.",
+      "Warm the wrap lightly.",
+      "Assemble with grilled paneer, cucumber, lettuce, and sauce.",
+      "Roll tightly and serve.",
     ],
   },
   {
     name: "Moong Dal Khichdi with Ghee",
     note: "Healing, easy-to-digest comfort meal",
+    benefits: ["Highly digestible", "Healing", "Gut-friendly"],
+    prepTime: 10,
+    cookTime: 25,
     tip: "Pressure cook for 3 whistles for creamy texture",
     ingredients: [
-      { name: "Rice", baseQty: "40", unit: "g", scalable: true },
-      { name: "Moong dal", baseQty: "30", unit: "g", scalable: true },
-      { name: "Ghee", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Turmeric", baseQty: "1/4", unit: "tsp", scalable: false },
-      { name: "Cumin seeds", baseQty: "1/2", unit: "tsp", scalable: false },
-      { name: "Salt", baseQty: "", unit: "to taste", scalable: false },
+      {
+        section: "Grains & Legumes",
+        ingredients: [
+          { name: "Rice", qty: 40, unit: "g" },
+          { name: "Moong dal", qty: 30, unit: "g" },
+        ],
+      },
+      {
+        section: "Spices & Oil",
+        ingredients: [
+          { name: "Ghee", qty: 1, unit: "tsp" },
+          { name: "Cumin seeds", qty: 0.5, unit: "tsp" },
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Rinse rice and moong dal.",
+      "Heat ghee. Add cumin seeds. Add rice and dal.",
+      "Roast for 1 minute.",
+      "Add water (3:1 ratio). Pressure cook for 3 whistles.",
+      "Open after pressure releases. Add salt and turmeric.",
+      "Mix well. Serve hot.",
     ],
   },
   {
     name: "Idli with Sambar",
     note: "Fermented goodness, gentle on digestion",
+    benefits: ["Fermented", "Easy to digest", "Probiotic"],
+    prepTime: 10,
+    cookTime: 20,
     tip: "Let batter ferment overnight for fluffier idlis",
     ingredients: [
-      { name: "Idli batter", baseQty: "120", unit: "g", scalable: true },
-      { name: "Toor dal (for sambar)", baseQty: "30", unit: "g", scalable: true },
-      { name: "Drumstick / vegetables", baseQty: "40", unit: "g", scalable: true },
-      { name: "Sambar powder", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Tamarind paste", baseQty: "1/2", unit: "tsp", scalable: false },
-      { name: "Mustard seeds", baseQty: "1/4", unit: "tsp", scalable: false },
+      {
+        section: "Main",
+        ingredients: [
+          { name: "Idli batter", qty: 120, unit: "g" },
+        ],
+      },
+      {
+        section: "For Sambar",
+        ingredients: [
+          { name: "Toor dal (for sambar)", qty: 30, unit: "g" },
+          { name: "Drumstick / vegetables", qty: 40, unit: "g" },
+          { name: "Sambar powder", qty: 1, unit: "tsp" },
+          { name: "Tamarind paste", qty: 0.5, unit: "tsp" },
+        ],
+      },
+      {
+        section: "Tempering",
+        ingredients: [
+          { name: "Mustard seeds", qty: 0.25, unit: "tsp" },
+          { name: "Curry leaves", qty: 5, unit: "leaves" },
+        ],
+      },
+    ],
+    steps: [
+      "Pour idli batter into greased moulds.",
+      "Steam for 10 minutes until cooked through.",
+      "For sambar: cook dal and vegetables. Add sambar powder and tamarind.",
+      "Temper with mustard seeds and curry leaves.",
+      "Serve idlis with hot sambar and coconut chutney.",
     ],
   },
 ]
@@ -234,71 +577,222 @@ const nonVegMeals: MealData[] = [
   {
     name: "Egg Bhurji with Roti",
     note: "High-protein morning fuel",
+    benefits: ["High protein", "Iron-rich", "Quick meal"],
+    prepTime: 10,
+    cookTime: 10,
     tip: "Cook eggs on low heat for a creamier bhurji",
     ingredients: [
-      { name: "Eggs", baseQty: "2", unit: "pcs", scalable: true },
-      { name: "Onion, chopped", baseQty: "25", unit: "g", scalable: true },
-      { name: "Tomato, diced", baseQty: "25", unit: "g", scalable: true },
-      { name: "Green chilli", baseQty: "1", unit: "pc", scalable: false },
-      { name: "Whole wheat roti", baseQty: "2", unit: "pcs", scalable: true },
-      { name: "Butter", baseQty: "1", unit: "tsp", scalable: false },
+      {
+        section: "Proteins",
+        ingredients: [
+          { name: "Eggs", qty: 2, unit: "pcs" },
+        ],
+      },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Onion, chopped", qty: 25, unit: "g" },
+          { name: "Tomato, diced", qty: 25, unit: "g" },
+          { name: "Green chilli", qty: 1, unit: "pc" },
+        ],
+      },
+      {
+        section: "Grains & Oil",
+        ingredients: [
+          { name: "Whole wheat roti", qty: 2, unit: "pcs" },
+          { name: "Butter", qty: 1, unit: "tsp" },
+        ],
+      },
+      {
+        section: "Spices",
+        ingredients: [
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+          { name: "Salt", qty: 0, unit: "to taste" },
+        ],
+      },
+    ],
+    steps: [
+      "Heat butter in a pan. Add onion and green chilli.",
+      "Sauté until onion softens. Add diced tomato.",
+      "Break eggs into the pan. Add turmeric and salt.",
+      "Stir continuously until eggs are cooked through (2–3 minutes).",
+      "Serve hot with warm rotis.",
     ],
   },
   {
     name: "Chicken Curry with Brown Rice",
     note: "Lean protein with whole grains",
+    benefits: ["Lean protein", "Complete meal", "Nutrient-dense"],
+    prepTime: 15,
+    cookTime: 35,
     tip: "Marinate chicken in yoghurt for tenderness",
     ingredients: [
-      { name: "Chicken (bone-in)", baseQty: "100", unit: "g", scalable: true },
-      { name: "Brown rice", baseQty: "60", unit: "g", scalable: true },
-      { name: "Onion", baseQty: "30", unit: "g", scalable: true },
-      { name: "Tomato puree", baseQty: "40", unit: "ml", scalable: true },
-      { name: "Yoghurt", baseQty: "20", unit: "g", scalable: true },
-      { name: "Ginger-garlic paste", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Garam masala", baseQty: "1/2", unit: "tsp", scalable: false },
+      {
+        section: "Proteins",
+        ingredients: [
+          { name: "Chicken (bone-in)", qty: 100, unit: "g" },
+        ],
+      },
+      {
+        section: "Grains",
+        ingredients: [
+          { name: "Brown rice", qty: 60, unit: "g" },
+        ],
+      },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Onion", qty: 30, unit: "g" },
+          { name: "Tomato puree", qty: 40, unit: "ml" },
+        ],
+      },
+      {
+        section: "Dairy & Spices",
+        ingredients: [
+          { name: "Yoghurt", qty: 20, unit: "g" },
+          { name: "Ginger-garlic paste", qty: 1, unit: "tsp" },
+          { name: "Garam masala", qty: 0.5, unit: "tsp" },
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Marinate chicken in yoghurt and ginger-garlic paste for 20 minutes.",
+      "Cook rice separately.",
+      "Heat oil. Add marinated chicken and cook until browned.",
+      "Remove chicken. In the same pan, sauté onion.",
+      "Add tomato puree and spices. Cook until fragrant.",
+      "Return chicken to the pan. Simmer until cooked through.",
+      "Serve over brown rice.",
     ],
   },
   {
     name: "Fish Curry with Rice",
     note: "Omega-3 rich balanced meal",
+    benefits: ["Omega-3 rich", "Lean protein", "Heart-healthy"],
+    prepTime: 10,
+    cookTime: 25,
     tip: "Rub fish with turmeric and salt before cooking",
     ingredients: [
-      { name: "Fish fillets", baseQty: "100", unit: "g", scalable: true },
-      { name: "Basmati rice", baseQty: "60", unit: "g", scalable: true },
-      { name: "Coconut milk", baseQty: "60", unit: "ml", scalable: true },
-      { name: "Onion", baseQty: "30", unit: "g", scalable: true },
-      { name: "Tomato", baseQty: "30", unit: "g", scalable: true },
-      { name: "Fish masala", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Curry leaves", baseQty: "5", unit: "leaves", scalable: false },
+      {
+        section: "Proteins",
+        ingredients: [
+          { name: "Fish fillets", qty: 100, unit: "g" },
+        ],
+      },
+      {
+        section: "Grains",
+        ingredients: [
+          { name: "Basmati rice", qty: 60, unit: "g" },
+        ],
+      },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Onion", qty: 30, unit: "g" },
+          { name: "Tomato", qty: 30, unit: "g" },
+        ],
+      },
+      {
+        section: "Dairy & Spices",
+        ingredients: [
+          { name: "Coconut milk", qty: 60, unit: "ml" },
+          { name: "Fish masala", qty: 1, unit: "tsp" },
+          { name: "Curry leaves", qty: 5, unit: "leaves" },
+          { name: "Turmeric", qty: 0.25, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Rub fish fillets with turmeric and salt. Let sit for 5 minutes.",
+      "Heat oil. Add onion and fry until golden.",
+      "Add tomato and fish masala. Cook for 2 minutes.",
+      "Add fish fillets carefully. Simmer for 5 minutes.",
+      "Add coconut milk and curry leaves. Simmer until fish is cooked through.",
+      "Serve with steamed rice.",
     ],
   },
   {
     name: "Grilled Chicken Salad",
     note: "Lean protein dinner, light and fresh",
+    benefits: ["Low-calorie", "High protein", "Nutrient-rich"],
+    prepTime: 15,
+    cookTime: 15,
     tip: "Let chicken rest 5 minutes after grilling for juiciness",
     ingredients: [
-      { name: "Chicken breast", baseQty: "100", unit: "g", scalable: true },
-      { name: "Mixed salad greens", baseQty: "60", unit: "g", scalable: true },
-      { name: "Cucumber", baseQty: "30", unit: "g", scalable: true },
-      { name: "Cherry tomatoes", baseQty: "30", unit: "g", scalable: true },
-      { name: "Olive oil", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Lemon juice", baseQty: "1", unit: "tsp", scalable: false },
+      {
+        section: "Proteins",
+        ingredients: [
+          { name: "Chicken breast", qty: 100, unit: "g" },
+        ],
+      },
+      {
+        section: "Vegetables & Greens",
+        ingredients: [
+          { name: "Mixed salad greens", qty: 60, unit: "g" },
+          { name: "Cucumber", qty: 30, unit: "g" },
+          { name: "Cherry tomatoes", qty: 30, unit: "g" },
+          { name: "Red onion", qty: 15, unit: "g" },
+        ],
+      },
+      {
+        section: "Oil & Acid",
+        ingredients: [
+          { name: "Olive oil", qty: 1, unit: "tsp" },
+          { name: "Lemon juice", qty: 1, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Season chicken breast with salt and pepper.",
+      "Grill or pan-fry for 6–7 minutes per side until cooked through.",
+      "Rest for 5 minutes. Slice into bite-sized pieces.",
+      "Arrange salad greens on a plate.",
+      "Top with sliced chicken, cucumber, tomatoes, and onion.",
+      "Drizzle with olive oil and lemon juice. Serve immediately.",
     ],
   },
   {
     name: "Egg Fried Rice with Veggies",
     note: "Quick balanced dinner",
+    benefits: ["Quick meal", "Complete protein", "Satisfying"],
+    prepTime: 10,
+    cookTime: 10,
     tip: "Use day-old rice for the best fried rice texture",
     ingredients: [
-      { name: "Cooked rice", baseQty: "80", unit: "g", scalable: true },
-      { name: "Eggs", baseQty: "2", unit: "pcs", scalable: true },
-      { name: "Mixed vegetables", baseQty: "50", unit: "g", scalable: true },
-      { name: "Soy sauce", baseQty: "1", unit: "tsp", scalable: false },
-      { name: "Spring onion", baseQty: "15", unit: "g", scalable: true },
-      { name: "Sesame oil", baseQty: "1/2", unit: "tsp", scalable: false },
+      {
+        section: "Grains & Proteins",
+        ingredients: [
+          { name: "Cooked rice", qty: 80, unit: "g" },
+          { name: "Eggs", qty: 2, unit: "pcs" },
+        ],
+      },
+      {
+        section: "Vegetables",
+        ingredients: [
+          { name: "Mixed vegetables", qty: 50, unit: "g" },
+          { name: "Spring onion", qty: 15, unit: "g" },
+          { name: "Garlic", qty: 2, unit: "cloves" },
+        ],
+      },
+      {
+        section: "Condiments & Oil",
+        ingredients: [
+          { name: "Soy sauce", qty: 1, unit: "tsp" },
+          { name: "Sesame oil", qty: 0.5, unit: "tsp" },
+          { name: "Vegetable oil", qty: 1, unit: "tsp" },
+        ],
+      },
+    ],
+    steps: [
+      "Heat oil in a wok or large pan. Add garlic and cook until fragrant.",
+      "Add mixed vegetables and stir-fry for 2 minutes.",
+      "Add day-old rice. Break any clumps and mix well.",
+      "Push rice to the side. Scramble eggs in the pan.",
+      "Mix eggs with rice. Add soy sauce and sesame oil.",
+      "Toss in spring onion. Serve hot.",
     ],
   },
-  ...vegMeals.slice(0, 7),
 ]
 
 function shuffleArray<T>(array: T[]): T[] {
@@ -317,18 +811,25 @@ function pickUnique<T>(pool: T[], count: number): T[] {
 
 export function generateMealSuggestions(
   formData: FormData,
-  count: number = 5
-): MealSuggestion[] {
+  mealType: "breakfast" | "lunch" | "dinner" | "snack" = "breakfast",
+  count: number = 3
+): Recipe[] {
   const isVeg = formData.dietPreference === "Vegetarian"
   const pool = isVeg ? vegMeals : nonVegMeals
   const picked = pickUnique(pool, Math.min(count, pool.length))
 
   return picked.map((meal, i) => ({
-    id: `meal-${Date.now()}-${i}`,
+    id: `recipe-${Date.now()}-${i}`,
     name: meal.name,
+    mealType,
+    servings: 1,
+    prepTime: meal.prepTime,
+    cookTime: meal.cookTime,
     note: meal.note,
-    tip: meal.tip,
+    benefits: meal.benefits,
     ingredients: meal.ingredients,
+    steps: meal.steps,
+    tips: [meal.tip],
   }))
 }
 

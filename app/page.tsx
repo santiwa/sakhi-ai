@@ -1,58 +1,95 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState } from "react"
 import { LandingScreen } from "@/components/landing-screen"
 import { IntakeForm } from "@/components/intake-form"
-import { MealPlanScreen } from "@/components/meal-plan-screen"
-import type { FormData } from "@/lib/meal-data"
+import { MealTypeSelector } from "@/components/meal-type-selector"
+import { RecipeDetail } from "@/components/recipe-detail"
+import { ShoppingCart } from "@/components/shopping-cart"
+import type { FormData, Recipe, CartItem } from "@/lib/meal-data"
 
-type Screen = "landing" | "intake" | "meals"
+type Screen =
+  | "landing"
+  | "intake-form"
+  | "meal-type-selector"
+  | "recipe-detail"
+  | "shopping-cart"
 
 export default function Home() {
-  const [screen, setScreen] = useState<Screen>("landing")
+  const [currentScreen, setCurrentScreen] = useState<Screen>("landing")
   const [formData, setFormData] = useState<FormData | null>(null)
+  const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null)
+  const [selectedMealType, setSelectedMealType] = useState<string | null>(null)
+  const [cartItems, setCartItems] = useState<CartItem[]>([])
 
-  const handleStartIntake = useCallback(() => {
-    setScreen("intake")
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }, [])
-
-  const handleFormSubmit = useCallback((data: FormData) => {
-    setFormData(data)
-    setScreen("meals")
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }, [])
-
-  const handleBackToLanding = useCallback(() => {
-    setScreen("landing")
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }, [])
-
-  const handleBackToForm = useCallback(() => {
-    setScreen("intake")
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }, [])
-
-  const handleStartOver = useCallback(() => {
-    setFormData(null)
-    setScreen("landing")
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }, [])
-
-  switch (screen) {
-    case "landing":
-      return <LandingScreen onStart={handleStartIntake} />
-    case "intake":
-      return (
-        <IntakeForm onSubmit={handleFormSubmit} onBack={handleBackToLanding} />
-      )
-    case "meals":
-      return formData ? (
-        <MealPlanScreen
-          formData={formData}
-          onBack={handleBackToForm}
-          onStartOver={handleStartOver}
-        />
-      ) : null
+  const handleStartFormData = () => {
+    setCurrentScreen("intake-form")
   }
+
+  const handleSubmitFormData = (data: FormData) => {
+    setFormData(data)
+    setCurrentScreen("meal-type-selector")
+  }
+
+  const handleSelectMeal = (meal: Recipe, mealType: string) => {
+    setSelectedRecipe(meal)
+    setSelectedMealType(mealType)
+    setCurrentScreen("recipe-detail")
+  }
+
+  const handleAddToCart = (items: CartItem[]) => {
+    setCartItems([...cartItems, ...items])
+  }
+
+  const handleViewCart = () => {
+    setCurrentScreen("shopping-cart")
+  }
+
+  const handleClearCart = () => {
+    setCartItems([])
+  }
+
+  const handleBackFromLanding = () => {
+    setCurrentScreen("landing")
+  }
+
+  return (
+    <>
+      {currentScreen === "landing" && (
+        <LandingScreen onStart={handleStartFormData} />
+      )}
+
+      {currentScreen === "intake-form" && (
+        <IntakeForm
+          onSubmit={handleSubmitFormData}
+          onBack={handleBackFromLanding}
+        />
+      )}
+
+      {currentScreen === "meal-type-selector" && formData && (
+        <MealTypeSelector
+          formData={formData}
+          onSelectMeal={handleSelectMeal}
+          onBack={() => setCurrentScreen("intake-form")}
+        />
+      )}
+
+      {currentScreen === "recipe-detail" && selectedRecipe && (
+        <RecipeDetail
+          recipe={selectedRecipe}
+          mealType={selectedMealType || "meal"}
+          onBack={() => setCurrentScreen("meal-type-selector")}
+          onAddToCart={handleAddToCart}
+        />
+      )}
+
+      {currentScreen === "shopping-cart" && (
+        <ShoppingCart
+          items={cartItems}
+          onBack={() => setCurrentScreen("recipe-detail")}
+          onClear={handleClearCart}
+        />
+      )}
+    </>
+  )
 }
