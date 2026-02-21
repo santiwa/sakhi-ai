@@ -3,6 +3,8 @@ export interface MealItem {
   note: string
 }
 
+import { mealDatabase, Meal } from "@/lib/mealDatabase"
+
 const MEAL_IMAGE_MAP: Record<string, string> = {
   // Breakfast
   "Vegetable Poha": "/images/poha.jpg",
@@ -915,6 +917,32 @@ function shuffleArray<T>(array: T[]): T[] {
 function pickUnique<T>(pool: T[], count: number): T[] {
   const shuffled = shuffleArray(pool)
   return shuffled.slice(0, count)
+}
+
+function filterMealsByUserProfile(
+  meals: Meal[],
+  userConditions: string[],
+  userGoals: string[]
+): Meal[] {
+  return meals.filter((meal) => {
+    const mealSupports = Array.isArray(meal.supports)
+      ? meal.supports
+      : Object.keys(meal.supports)
+
+    const matchesCondition = userConditions.some((condition) =>
+      mealSupports.some((support) =>
+        support.toLowerCase().includes(condition.toLowerCase())
+      )
+    )
+
+    const matchesGoal = userGoals.some((goal) =>
+      mealSupports.some((support) =>
+        support.toLowerCase().includes(goal.toLowerCase())
+      )
+    )
+
+    return matchesCondition || matchesGoal || userConditions.length === 0
+  })
 }
 
 export function generateMealSuggestions(
