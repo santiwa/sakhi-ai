@@ -42,7 +42,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Fermented", "Gut-friendly", "Light"],
       supports: ["PCOS", "Weight loss", "Digestion"],
       ingredients: ["Rice 2 cups", "Urad Dal 1 cup", "Salt 1 tsp", "Fenugreek seeds 0.5 tsp"],
-      steps: ["Soak rice and urad dal for 4 hours", "Grind to smooth batter, ferment overnight", "Steam for 10 minutes", "Serve with sambar"]
+      steps: ["Soak rice and urad dal for 4 hours", "Grind to smooth batter, ferment overnight", "Steam for 10 minutes", "Serve with sambar"],
+      diet: "veg"
     },
     {
       id: "dosa_masala",
@@ -53,7 +54,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Crispy", "Traditional", "Savory"],
       supports: ["PCOS", "Energy boost"],
       ingredients: ["Rice flour 2 cups", "Urad dal flour 1 cup", "Potatoes 3", "Onions 1"],
-      steps: ["Prepare fermented batter", "Heat griddle", "Pour and spread thin", "Fill and fold", "Serve hot"]
+      steps: ["Prepare fermented batter", "Heat griddle", "Pour and spread thin", "Fill and fold", "Serve hot"],
+      diet: "veg"
     },
     {
       id: "poha_light",
@@ -64,7 +66,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Light", "Quick", "Budget-friendly"],
       supports: ["Weight loss", "Energy boost"],
       ingredients: ["Poha 2 cups", "Peas 0.5 cup", "Peanuts 0.25 cup", "Onion 1"],
-      steps: ["Rinse poha", "Heat oil", "Add vegetables", "Mix and cook", "Garnish with cilantro"]
+      steps: ["Rinse poha", "Heat oil", "Add vegetables", "Mix and cook", "Garnish with cilantro"],
+      diet: "veg"
     }
   ],
   lunch: [
@@ -77,7 +80,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Whole grain", "Traditional"],
       supports: ["PCOS", "Digestion"],
       ingredients: ["Whole wheat flour 2 cups", "Vegetables 2 cups", "Oil 2 tbsp"],
-      steps: ["Make dough", "Prepare curry", "Roll and cook roti", "Serve together"]
+      steps: ["Make dough", "Prepare curry", "Roll and cook roti", "Serve together"],
+      diet: "veg"
     },
     {
       id: "dal_rice",
@@ -88,7 +92,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Comfort food", "Protein-rich"],
       supports: ["Anemia", "Digestion"],
       ingredients: ["Moong dal 1 cup", "Rice 1.5 cups", "Turmeric 0.5 tsp"],
-      steps: ["Pressure cook dal", "Cook rice", "Temper with ghee", "Combine and serve"]
+      steps: ["Pressure cook dal", "Cook rice", "Temper with ghee", "Combine and serve"],
+      diet: "veg"
     },
     {
       id: "pulao_veg",
@@ -99,7 +104,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Aromatic", "One-pot"],
       supports: ["PCOS", "Energy boost"],
       ingredients: ["Basmati rice 2 cups", "Vegetables 1.5 cups", "Spices 1 tbsp"],
-      steps: ["Heat oil", "Add spices", "Add vegetables", "Add rice and water", "Cook covered"]
+      steps: ["Heat oil", "Add spices", "Add vegetables", "Add rice and water", "Cook covered"],
+      diet: "veg"
     }
   ],
   dinner: [
@@ -112,7 +118,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Comfort", "Digestible", "Light"],
       supports: ["Digestion", "Thyroid"],
       ingredients: ["Moong dal 1 cup", "Rice 1 cup", "Ghee 2 tbsp"],
-      steps: ["Pressure cook dal and rice", "Temper with ghee and spices", "Mix well", "Serve hot"]
+      steps: ["Pressure cook dal and rice", "Temper with ghee and spices", "Mix well", "Serve hot"],
+      diet: "veg"
     },
     {
       id: "chilla_moong",
@@ -123,7 +130,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["High protein", "Vegetarian"],
       supports: ["PCOS", "Muscle building"],
       ingredients: ["Moong dal 1.5 cups", "Onion 1", "Spices 1 tbsp"],
-      steps: ["Soak and grind moong dal", "Add vegetables", "Cook on griddle", "Serve with chutney"]
+      steps: ["Soak and grind moong dal", "Add vegetables", "Cook on griddle", "Serve with chutney"],
+      diet: "veg"
     },
     {
       id: "paratha_sabzi",
@@ -134,7 +142,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Whole grain", "Filling"],
       supports: ["Energy boost", "Satiety"],
       ingredients: ["Whole wheat flour 2 cups", "Vegetables 1 cup", "Ghee 3 tbsp"],
-      steps: ["Make dough", "Prepare filling", "Roll layered", "Cook on griddle", "Serve hot"]
+      steps: ["Make dough", "Prepare filling", "Roll layered", "Cook on griddle", "Serve hot"],
+      diet: "veg"
     }
   ],
   snack: [
@@ -147,7 +156,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Quick", "Crunchy"],
       supports: ["Energy boost", "Snacking"],
       ingredients: ["Roasted gram 1 cup", "Oil 1 tbsp", "Spices"],
-      steps: ["Roast chickpeas", "Season with spices", "Mix", "Enjoy"]
+      steps: ["Roast chickpeas", "Season with spices", "Mix", "Enjoy"],
+      diet: "veg"
     },
     {
       id: "idli_evening",
@@ -158,7 +168,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Light", "Traditional"],
       supports: ["Digestion", "Quick snack"],
       ingredients: ["Rice flour 1 cup", "Urad flour 0.5 cup"],
-      steps: ["Make batter", "Steam", "Serve with chutney"]
+      steps: ["Make batter", "Steam", "Serve with chutney"],
+      diet: "veg"
     },
     {
       id: "nuts_trail",
@@ -169,7 +180,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Healthy fats", "Energy"],
       supports: ["Brain health", "Energy boost"],
       ingredients: ["Almonds 30g", "Walnuts 20g", "Pumpkin seeds 15g"],
-      steps: ["Mix nuts", "Store in container", "Enjoy as snack"]
+      steps: ["Mix nuts", "Store in container", "Enjoy as snack"],
+      diet: "veg"
     }
   ],
   desserts: [
@@ -182,7 +194,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Creamy", "Traditional"],
       supports: ["Calcium boost", "Satiety"],
       ingredients: ["Basmati rice 0.5 cup", "Milk 2 cups", "Cardamom 4"],
-      steps: ["Cook rice in milk", "Add condensed milk", "Cook until thick", "Serve chilled"]
+      steps: ["Cook rice in milk", "Add condensed milk", "Cook until thick", "Serve chilled"],
+      diet: "veg"
     },
     {
       id: "laddu_date",
@@ -193,7 +206,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["No-cook", "Energy balls"],
       supports: ["Energy boost", "Iron"],
       ingredients: ["Dates 1 cup", "Walnuts 0.5 cup"],
-      steps: ["Blend dates and walnuts", "Roll into balls", "Refrigerate", "Enjoy"]
+      steps: ["Blend dates and walnuts", "Roll into balls", "Refrigerate", "Enjoy"],
+      diet: "veg"
     },
     {
       id: "halwa_carrot",
@@ -204,7 +218,8 @@ export const mealDatabase: MealDatabase = {
       tags: ["Warm", "Traditional"],
       supports: ["Vitamin A", "Comfort food"],
       ingredients: ["Carrots 4", "Ghee 4 tbsp", "Milk 1 cup"],
-      steps: ["Grate carrots", "Cook in ghee", "Add milk", "Cook until thick", "Serve hot"]
+      steps: ["Grate carrots", "Cook in ghee", "Add milk", "Cook until thick", "Serve hot"],
+      diet: "veg"
     }
   ]
 }

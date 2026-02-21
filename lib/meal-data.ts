@@ -1,19 +1,32 @@
 import { mealDatabase, Meal, NON_VEG_MEALS } from "@/lib/mealDatabase"
 
-// Non-veg meal image map
+// Veg meal image map - maps meal names to actual image filenames
+const VEG_IMAGE_MAP: Record<string, string> = {
+  "Idli with Sambar": "/images/idli_sambar.jpg",
+  "Masala Dosa": "/images/masala_dosa.jpg",
+  "Vegetable Poha": "/images/poha.jpg",
+  "Roti with Vegetable Sabzi": "/images/roti_sabzi.jpg",
+  "Dal with Steamed Rice": "/images/dal_rice.jpg",
+  "Vegetable Pulao": "/images/veg_pulao.jpg",
+  "Moong Dal Khichdi": "/images/moong_dal_khichdi.jpg",
+  "Moong Dal Chilla": "/images/moong_dal_chilla.jpg",
+  "Vegetable Paratha": "/images/multigrain_roti_sabzi.jpg",
+  "Roasted Chikhalwali": "/images/roasted_chana.jpg",
+  "Idli with Chutney": "/images/idli_sambar.jpg",
+  "Mixed Nuts & Seeds": "/images/roasted_chana.jpg",
+  "Rice Kheer": "/images/kheer.jpg",
+  "Date & Walnut Laddu": "/images/jaggery_ladoo.jpg",
+  "Carrot Halwa": "/images/ragi_halwa.jpg",
+}
+
+// Non-veg meal image map - uses local image paths that were generated
 const NON_VEG_IMAGE_MAP: Record<string, string> = {
-  "Egg Bhurji": "/meals/nonveg/egg-bhurji.jpg",
-  "Masala Omelette": "/meals/nonveg/masala-omelette.jpg",
-  "Boiled Eggs": "/meals/nonveg/boiled-eggs.jpg",
-  "Egg Curry": "/meals/nonveg/egg-curry.jpg",
-  "Chicken Daliya": "/meals/nonveg/chicken-daliya.jpg",
-  "Grilled Chicken": "/meals/nonveg/grilled-chicken.jpg",
-  "Chicken Khichdi": "/meals/nonveg/chicken-khichdi.jpg",
-  "Chicken Stir Fry": "/meals/nonveg/chicken-stir-fry.jpg",
-  "Grilled Fish": "/meals/nonveg/grilled-fish.jpg",
-  "Fish Curry": "/meals/nonveg/fish-curry.jpg",
-  "Fish Fry": "/meals/nonveg/fish-fry.jpg",
-  "Chicken Soup": "/meals/nonveg/chicken-soup.jpg",
+  "Masala Omelette + Phulka": "/images/masala_omelette.jpg",
+  "Egg Bhurji + Toast": "/images/egg_bhurji.jpg",
+  "Chicken Vegetable Daliya": "/images/chicken_daliya.jpg",
+  "Grilled Fish + Red Rice": "/images/grilled_fish.jpg",
+  "Chicken Soup Light": "/images/chicken_soup.jpg",
+  "Egg Curry + Phulka": "/images/egg_curry.jpg",
 }
 
 // Helper to resolve meal image based on diet type
@@ -21,7 +34,8 @@ function resolveMealImage(meal: Meal): string {
   if (meal.diet === "non-veg") {
     return NON_VEG_IMAGE_MAP[meal.name] || meal.image
   }
-  return meal.image
+  // For veg meals, use the veg image map
+  return VEG_IMAGE_MAP[meal.name] || meal.image
 }
 
 export interface FormData {
