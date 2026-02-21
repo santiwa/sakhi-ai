@@ -381,9 +381,8 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
       setIsSubmitting(false)
     }
   }
-
   return (
-    <main className="min-h-screen bg-lavender-light px-4 py-8">
+    <main className="min-h-screen bg-lavender-light px-4 py-6">
       <div className="mx-auto max-w-2xl">
         {/* Back button */}
         <button
@@ -395,6 +394,14 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
           Back
         </button>
 
+        {/* Step Indicator */}
+        <div className="mb-8">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Step 1 of 2 — About your body
+          </p>
+          <div className="mt-2 h-1.5 w-12 rounded-full bg-lavender" />
+        </div>
+
         {/* Card */}
         <div className="rounded-3xl bg-card p-6 shadow-sm md:p-10">
           <h2 className="mb-2 text-2xl font-bold text-foreground md:text-3xl text-balance">
@@ -403,15 +410,15 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
           <p className="mb-2 text-sm text-muted-foreground leading-relaxed">
             We will use this to create meal suggestions tailored to your unique needs.
           </p>
-          <p className="mb-8 text-xs text-muted-foreground/70 leading-relaxed">
+          <p className="mb-10 text-xs text-muted-foreground/70 leading-relaxed">
             This plan is educational and not medical advice. Always consult a qualified professional for medical conditions.
           </p>
 
           <div className="flex flex-col gap-8">
-            {/* SECTION A - Basic Info */}
-            <section>
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-lavender-dark">
-                Basic Info
+            {/* SECTION A - Basic Details */}
+            <section className="rounded-2xl bg-lavender-accent/20 border border-lavender-accent/40 p-5">
+              <h3 className="mb-5 text-sm font-bold uppercase tracking-wider text-lavender-deep">
+                Basic Details
               </h3>
               <div className="grid gap-5 md:grid-cols-3">
                 <div>
@@ -430,7 +437,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
                     disabled={isSubmitting}
-                    className={`rounded-xl border bg-lavender-accent/40 shadow-sm ${
+                    className={`rounded-xl border bg-card shadow-sm ${
                       errors.age ? "border-destructive" : "border-lavender/30"
                     }`}
                   />
@@ -456,7 +463,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
                     disabled={isSubmitting}
-                    className={`rounded-xl border bg-lavender-accent/40 shadow-sm ${
+                    className={`rounded-xl border bg-card shadow-sm ${
                       errors.height ? "border-destructive" : "border-lavender/30"
                     }`}
                   />
@@ -482,7 +489,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                     value={weight}
                     onChange={(e) => setWeight(e.target.value)}
                     disabled={isSubmitting}
-                    className={`rounded-xl border bg-lavender-accent/40 shadow-sm ${
+                    className={`rounded-xl border bg-card shadow-sm ${
                       errors.weight ? "border-destructive" : "border-lavender/30"
                     }`}
                   />
@@ -495,10 +502,38 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
               </div>
             </section>
 
-            {/* SECTION B - Life Stage */}
-            <section>
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-lavender-dark">
-                Life Stage
+            {/* SECTION B - Health Goals */}
+            <section className="rounded-2xl bg-lavender-accent/20 border border-lavender-accent/40 p-5">
+              <h3 className="mb-5 text-sm font-bold uppercase tracking-wider text-lavender-deep">
+                Health Goals
+              </h3>
+              <MultiSelectDropdown
+                label="What are you looking to achieve?"
+                options={NUTRITION_GOALS}
+                selected={nutritionGoals}
+                onChange={setNutritionGoals}
+                error={errors.nutritionGoals}
+              />
+            </section>
+
+            {/* SECTION C - Health Conditions */}
+            <section className="rounded-2xl bg-lavender-accent/20 border border-lavender-accent/40 p-5">
+              <h3 className="mb-5 text-sm font-bold uppercase tracking-wider text-lavender-deep">
+                Health Conditions
+              </h3>
+              <MultiSelectDropdown
+                label="Select any conditions that apply"
+                options={HEALTH_CONDITIONS}
+                selected={healthConditions}
+                onChange={setHealthConditions}
+                error={errors.healthConditions}
+              />
+            </section>
+
+            {/* SECTION D - Biological Stage */}
+            <section className="rounded-2xl bg-lavender-accent/20 border border-lavender-accent/40 p-5">
+              <h3 className="mb-5 text-sm font-bold uppercase tracking-wider text-lavender-deep">
+                Biological Stage
               </h3>
               <div className="grid gap-5 md:grid-cols-2">
                 <SelectDropdown
@@ -510,7 +545,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                   error={errors.lifeRole}
                 />
                 <SelectDropdown
-                  label="Biological stage"
+                  label="Currently in"
                   options={bioStageOptions}
                   value={biologicalStage}
                   onChange={setBiologicalStage}
@@ -524,119 +559,103 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
               </div>
             </section>
 
-            {/* SECTION C - Health Conditions */}
-            <section>
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-lavender-dark">
-                Health Conditions
+            {/* SECTION E - Dietary Preferences */}
+            <section className="rounded-2xl bg-lavender-accent/20 border border-lavender-accent/40 p-5">
+              <h3 className="mb-5 text-sm font-bold uppercase tracking-wider text-lavender-deep">
+                Dietary Preferences
               </h3>
-              <MultiSelectDropdown
-                label="Select any conditions that apply"
-                options={HEALTH_CONDITIONS}
-                selected={healthConditions}
-                onChange={setHealthConditions}
-                error={errors.healthConditions}
-              />
-            </section>
-
-            {/* SECTION D - Nutrition Goals */}
-            <section>
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-lavender-dark">
-                Nutrition Goals
-              </h3>
-              <MultiSelectDropdown
-                label="What are you looking to achieve?"
-                options={NUTRITION_GOALS}
-                selected={nutritionGoals}
-                onChange={setNutritionGoals}
-                error={errors.nutritionGoals}
-              />
-            </section>
-
-            {/* SECTION E - Diet & Allergies */}
-            <section>
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-lavender-dark">
-                Diet & Allergies
-              </h3>
-              <div className="flex flex-col gap-6">
-                <div>
-                  <Label className="mb-3 block text-sm font-semibold text-foreground">
-                    Diet preference
-                  </Label>
-                  <RadioGroup
-                    value={dietPreference}
-                    onValueChange={setDietPreference}
-                    className="flex gap-3"
-                  >
-                    {["Vegetarian", "Non-vegetarian"].map((option) => (
-                      <label
-                        key={option}
-                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium transition-all ${
+              <div>
+                <Label className="mb-3 block text-sm font-semibold text-foreground">
+                  I prefer
+                </Label>
+                <RadioGroup
+                  value={dietPreference}
+                  onValueChange={setDietPreference}
+                  className="flex gap-3"
+                >
+                  {["Vegetarian", "Non-vegetarian"].map((option) => (
+                    <label
+                      key={option}
+                      className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium transition-all ${
+                        dietPreference === option
+                          ? "border-lavender bg-lavender-accent/50 text-lavender-deep shadow-sm"
+                          : "border-lavender/30 bg-lavender-accent/30 text-foreground hover:border-lavender/50"
+                      }`}
+                    >
+                      <RadioGroupItem value={option} className="sr-only" />
+                      <span
+                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
                           dietPreference === option
-                            ? "border-lavender bg-lavender-accent/50 text-lavender-deep shadow-sm"
-                            : "border-lavender/30 bg-lavender-accent/30 text-foreground hover:border-lavender/50"
+                            ? "border-lavender"
+                            : "border-muted-foreground/40"
                         }`}
                       >
-                        <RadioGroupItem value={option} className="sr-only" />
-                        <span
-                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${
-                            dietPreference === option
-                              ? "border-lavender"
-                              : "border-muted-foreground/40"
-                          }`}
-                        >
-                          {dietPreference === option && (
-                            <span className="h-2 w-2 rounded-full bg-lavender" />
-                          )}
-                        </span>
-                        {option}
-                      </label>
-                    ))}
-                  </RadioGroup>
-                  {errors.dietPreference && (
-                    <p className="mt-1.5 text-xs font-medium text-destructive">
-                      {errors.dietPreference}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <Label className="mb-3 block text-sm font-semibold text-foreground">
-                    Food allergies (optional)
-                  </Label>
-                  <div className="flex flex-wrap gap-2">
-                    {FOOD_ALLERGIES.map((allergy) => (
-                      <button
-                        key={allergy}
-                        type="button"
-                        disabled={isSubmitting}
-                        onClick={() => {
-                          if (foodAllergies.includes(allergy)) {
-                            setFoodAllergies(
-                              foodAllergies.filter((a) => a !== allergy)
-                            )
-                          } else {
-                            setFoodAllergies([...foodAllergies, allergy])
-                          }
-                        }}
-                        className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
-                          foodAllergies.includes(allergy)
-                            ? "border-lavender bg-lavender text-card"
-                            : "border-lavender/30 bg-lavender-accent/30 text-foreground hover:border-lavender/50"
-                        } disabled:opacity-50`}
-                      >
-                        {allergy}
-                      </button>
-                    ))}
-                  </div>
+                        {dietPreference === option && (
+                          <span className="h-2 w-2 rounded-full bg-lavender" />
+                        )}
+                      </span>
+                      {option}
+                    </label>
+                  ))}
+                </RadioGroup>
+                {errors.dietPreference && (
+                  <p className="mt-1.5 text-xs font-medium text-destructive">
+                    {errors.dietPreference}
+                  </p>
+                )}
+              </div>
+            </section>
+
+            {/* SECTION F - Allergies & Restrictions */}
+            <section className="rounded-2xl bg-lavender-accent/20 border border-lavender-accent/40 p-5">
+              <h3 className="mb-5 text-sm font-bold uppercase tracking-wider text-lavender-deep">
+                Allergies & Restrictions
+              </h3>
+              <div>
+                <Label className="mb-3 block text-sm font-semibold text-foreground">
+                  Food allergies (optional)
+                </Label>
+                <div className="flex flex-wrap gap-2">
+                  {FOOD_ALLERGIES.map((allergy) => (
+                    <button
+                      key={allergy}
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => {
+                        if (foodAllergies.includes(allergy)) {
+                          setFoodAllergies(
+                            foodAllergies.filter((a) => a !== allergy)
+                          )
+                        } else {
+                          setFoodAllergies([...foodAllergies, allergy])
+                        }
+                      }}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
+                        foodAllergies.includes(allergy)
+                          ? "border-lavender bg-lavender text-card"
+                          : "border-lavender/30 bg-lavender-accent/30 text-foreground hover:border-lavender/50"
+                      } disabled:opacity-50`}
+                    >
+                      {allergy}
+                    </button>
+                  ))}
                 </div>
               </div>
             </section>
+
+            {/* Progress Reassurance */}
+            <div className="mt-6 rounded-xl bg-lavender-accent/30 border border-lavender-accent/50 p-4">
+              <p className="text-xs md:text-sm text-lavender-deep leading-relaxed">
+                Your meals will be tailored to your body, health conditions and life stage.
+              </p>
+            </div>
 
             {/* Submit button */}
             <Button
               onClick={handleSubmit}
               disabled={isSubmitting}
               size="lg"
-              className="mt-4 w-full gap-2 rounded-2xl bg-lavender-deep py-7 text-base font-bold text-card hover:bg-lavender-deep/90"
+              className="mt-6 w-full gap-2 rounded-2xl bg-lavender-deep py-7 text-base font-bold text-card hover:bg-lavender-deep/90"
             >
               {isSubmitting ? (
                 <>
@@ -644,7 +663,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                   Creating your profile...
                 </>
               ) : (
-                "Next: Choose your meal"
+                "Continue to meal preferences"
               )}
             </Button>
           </div>

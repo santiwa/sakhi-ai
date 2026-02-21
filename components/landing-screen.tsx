@@ -2,15 +2,30 @@
 
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Leaf, Heart, Sparkles } from "lucide-react"
+import { Leaf, Heart, Sparkles, ChefHat, ShoppingBag, UtensilsCrossed, Apple } from "lucide-react"
 
 interface LandingScreenProps {
   onStart: () => void
 }
 
 export function LandingScreen({ onStart }: LandingScreenProps) {
+  const exampleMeals = [
+    {
+      name: "Ragi Vegetable Chilla",
+      tags: ["High calcium", "Iron-rich"],
+    },
+    {
+      name: "Palak Chana Bowl",
+      tags: ["PCOS-friendly", "High protein"],
+    },
+    {
+      name: "Methi Thepla with Curd",
+      tags: ["Hormone support", "Energy boost"],
+    },
+  ]
+
   return (
-    <main className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-lavender-light px-4 py-12">
+    <main className="relative min-h-screen flex flex-col items-center justify-start overflow-hidden bg-lavender-light px-4 py-8 md:py-12">
       {/* Decorative background elements */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-20 -left-20 h-72 w-72 rounded-full bg-lavender-accent/40 blur-3xl" />
@@ -18,10 +33,10 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
         <div className="absolute top-1/4 right-1/4 h-40 w-40 rounded-full bg-lavender-accent/30 blur-2xl" />
       </div>
 
-      <div className="relative z-10 flex max-w-2xl flex-col items-center text-center">
+      <div className="relative z-10 flex max-w-3xl flex-col items-center">
         {/* Lotus illustration */}
         <div className="mb-8 flex items-center justify-center">
-          <div className="relative h-48 w-48 md:h-56 md:w-56 overflow-hidden rounded-full border-4 border-lavender-accent/50 shadow-lg">
+          <div className="relative h-40 w-40 md:h-48 md:w-48 overflow-hidden rounded-full border-4 border-lavender-accent/50 shadow-lg">
             <Image
               src="/images/lotus-hero.jpg"
               alt="Lotus flower illustration representing wellness and nourishment"
@@ -49,26 +64,90 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
         </div>
 
         {/* Title */}
-        <h1 className="mb-4 text-4xl font-bold tracking-tight text-lavender-deep md:text-5xl lg:text-6xl text-balance">
-          NourishYou Sakhi
+        <h1 className="mb-3 text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-lavender-deep text-balance leading-tight">
+          Personalized Indian meals for your body, hormones & health goals.
         </h1>
 
-        {/* Subtitle */}
-        <p className="mb-10 max-w-md text-lg leading-relaxed text-muted-foreground md:text-xl text-pretty">
-          Personalized Indian nutrition guidance for every stage of womanhood.
+        {/* Sub-headline */}
+        <p className="mb-10 max-w-2xl text-center text-base md:text-lg leading-relaxed text-muted-foreground text-pretty">
+          Built for women across every life stage — from PCOS and thyroid care to pregnancy, postpartum, perimenopause and menopause.
         </p>
 
-        {/* CTA Button */}
-        <Button
-          onClick={onStart}
-          size="lg"
-          className="rounded-full bg-lavender px-10 py-6 text-base font-semibold text-card shadow-lg transition-all hover:bg-lavender-dark hover:shadow-xl focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 md:text-lg"
-        >
-          Create my meal plan
-        </Button>
+        {/* Meal Preview Section */}
+        <div className="mb-12 w-full">
+          <h2 className="mb-5 text-center text-lg font-semibold text-lavender-deep">
+            See how Sakhi personalizes your meals
+          </h2>
+          <div className="flex gap-4 overflow-x-auto pb-2 md:justify-center md:overflow-visible">
+            {exampleMeals.map((meal, idx) => (
+              <div
+                key={idx}
+                className="flex-shrink-0 w-48 md:w-52 rounded-2xl border border-lavender-accent/60 bg-card overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+              >
+                <div className="relative h-32 md:h-36 overflow-hidden bg-lavender-accent/20">
+                  <Image
+                    src="/images/meal-placeholder.jpg"
+                    alt={meal.name}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <div className="p-4">
+                  <p className="font-semibold text-sm text-foreground mb-2 line-clamp-2">
+                    {meal.name}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {meal.tags.map((tag, tagIdx) => (
+                      <span
+                        key={tagIdx}
+                        className="inline-block rounded-full bg-lavender-accent/50 px-2 py-0.5 text-xs font-medium text-lavender-deep"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Benefits Strip */}
+        <div className="mb-12 w-full max-w-2xl grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="flex flex-col items-center gap-2 text-center p-3 rounded-xl bg-lavender-accent/20">
+            <Apple className="h-6 w-6 text-lavender" />
+            <p className="text-xs md:text-sm font-medium text-foreground">Personalized nutrition</p>
+          </div>
+          <div className="flex flex-col items-center gap-2 text-center p-3 rounded-xl bg-lavender-accent/20">
+            <ChefHat className="h-6 w-6 text-lavender" />
+            <p className="text-xs md:text-sm font-medium text-foreground">Guided recipes</p>
+          </div>
+          <div className="flex flex-col items-center gap-2 text-center p-3 rounded-xl bg-lavender-accent/20">
+            <ShoppingBag className="h-6 w-6 text-lavender" />
+            <p className="text-xs md:text-sm font-medium text-foreground">Buy instantly</p>
+          </div>
+          <div className="flex flex-col items-center gap-2 text-center p-3 rounded-xl bg-lavender-accent/20">
+            <UtensilsCrossed className="h-6 w-6 text-lavender" />
+            <p className="text-xs md:text-sm font-medium text-foreground">Order nearby</p>
+          </div>
+        </div>
+
+        {/* CTA Button with context */}
+        <div className="flex flex-col items-center gap-4 w-full max-w-sm">
+          <Button
+            onClick={onStart}
+            size="lg"
+            className="w-full rounded-full bg-lavender px-10 py-6 text-base font-semibold text-card shadow-lg transition-all hover:bg-lavender-dark hover:shadow-xl focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 md:text-lg"
+          >
+            Create my personalized meal plan
+          </Button>
+          <p className="text-xs md:text-sm text-muted-foreground text-center">
+            Takes ~60 seconds
+          </p>
+        </div>
 
         {/* Subtle subtext */}
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-8 text-xs md:text-sm text-muted-foreground">
           No sign-up required. 100% free.
         </p>
       </div>
