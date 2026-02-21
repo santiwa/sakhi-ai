@@ -21,17 +21,17 @@ const VEG_IMAGE_MAP: Record<string, string> = {
 
 // Non-veg meal image map - absolute paths to non-veg images in /meals/nonveg/ folder
 const NON_VEG_IMAGE_MAP: Record<string, string> = {
-  "Masala Omelette + 1 Roti": "/meals/nonveg/masala-omelette-with-roti.jpg",
+  "Masala Omelette + 1 Roti": "/meals/nonveg/masala-omelette.jpg",
   "Egg Curry + Dosa": "/meals/nonveg/egg-curry-with-dosa.jpg",
   "Chicken Tikka with Roti": "/meals/nonveg/grilled-chicken-with-roti.jpg",
   "Fish Biryani": "/meals/nonveg/fish-biryani.jpg",
-  "Egg Bhurji with Roti": "/meals/nonveg/egg-bhurji-with-roti.jpg",
+  "Egg Bhurji with Roti": "/meals/nonveg/egg-bhurji.jpg",
   "Chicken Vegetable Daliya": "/meals/nonveg/chicken-daliya.jpg",
   "Grilled Fish + Red Rice": "/meals/nonveg/grilled-fish-with-red-rice.jpg",
   "Chicken Millet Khichdi": "/meals/nonveg/chicken-khichdi.jpg",
-  "Egg Curry + 1 Roti": "/meals/nonveg/egg-curry-with-roti.jpg",
+  "Egg Curry + 1 Roti": "/meals/nonveg/egg-curry.jpg",
   "Chicken Soup": "/meals/nonveg/chicken-soup.jpg",
-  "Fish Curry + Red Rice": "/meals/nonveg/fish-curry-with-red-rice.jpg",
+  "Fish Curry + Red Rice": "/meals/nonveg/fish-curry.jpg",
 }
 
 // Helper to resolve meal image based on diet type - EXPORTED for use in components
