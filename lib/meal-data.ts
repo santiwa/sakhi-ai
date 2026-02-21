@@ -973,54 +973,6 @@ export function generateMealSuggestions(
   }))
 }
 
-export function generateMealSuggestions(
-  formData: FormData,
-  mealType: "breakfast" | "lunch" | "dinner" | "snack" | "dessert" = "breakfast",
-  count: number = 3
-): Recipe[] {
-  let mealsPool: Meal[] = []
-
-  if (mealType === "dessert") {
-    mealsPool = mealDatabase.desserts
-  } else if (mealType === "breakfast") {
-    mealsPool = mealDatabase.breakfast
-  } else if (mealType === "lunch") {
-    mealsPool = mealDatabase.lunch
-  } else if (mealType === "dinner") {
-    mealsPool = mealDatabase.dinner
-  } else if (mealType === "snack") {
-    mealsPool = mealDatabase.snack
-  }
-
-  const filteredMeals = filterMealsByUserProfile(
-    mealsPool,
-    formData.healthConditions,
-    formData.nutritionGoals
-  )
-
-  const selectedMeals =
-    filteredMeals.length > 0
-      ? pickUnique(filteredMeals, Math.min(count, filteredMeals.length))
-      : pickUnique(mealsPool, Math.min(count, mealsPool.length))
-
-  return selectedMeals.map((meal, i) => ({
-    id: `recipe-${Date.now()}-${i}`,
-    name: meal.name,
-    image: meal.image,
-    mealType: mealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
-    servings: 1,
-    prepTime: 20,
-    cookTime: 20,
-    note: meal.description,
-    benefits: Array.isArray(meal.supports) ? meal.supports : Object.keys(meal.supports),
-    tags: meal.tags,
-    ingredients: [],
-    steps: [],
-    tips: [],
-    nutrition: meal.nutrition as any,
-  }))
-}
-
 // Keep legacy export for backwards compatibility if needed
 export function generateMealPlan(formData: FormData): DayPlan[] {
   const isVeg = formData.dietPreference === "Vegetarian"
