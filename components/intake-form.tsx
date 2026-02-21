@@ -125,8 +125,8 @@ function MultiSelectDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex w-full min-h-11 items-center justify-between rounded-xl border bg-lavender-accent/40 px-4 py-2.5 text-left text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-lavender ${
-          error ? "border-destructive" : "border-lavender/30"
+        className={`flex w-full min-h-11 items-center justify-between rounded-xl border bg-card px-4 py-2.5 text-left text-sm shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lavender ${
+          error ? "border-destructive" : "border-lavender/30 hover:border-lavender/50"
         }`}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
@@ -170,7 +170,7 @@ function MultiSelectDropdown({
             onClick={() => setIsOpen(false)}
           />
           <div
-            className="absolute z-50 mt-1 w-full rounded-xl border border-lavender/30 bg-lavender-accent/40 p-1.5 shadow-lg"
+            className="absolute top-full left-0 right-0 z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-lavender/40 bg-card p-1.5 shadow-xl"
             role="listbox"
             aria-multiselectable="true"
           >
@@ -249,8 +249,8 @@ function SelectDropdown({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex w-full min-h-11 items-center justify-between rounded-xl border bg-lavender-accent/40 px-4 py-2.5 text-left text-sm shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-lavender ${
-          error ? "border-destructive" : "border-lavender/30"
+        className={`flex w-full min-h-11 items-center justify-between rounded-xl border bg-card px-4 py-2.5 text-left text-sm shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lavender ${
+          error ? "border-destructive" : "border-lavender/30 hover:border-lavender/50"
         }`}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
@@ -272,7 +272,7 @@ function SelectDropdown({
             onClick={() => setIsOpen(false)}
           />
           <div
-            className="absolute z-50 mt-1 w-full rounded-xl border border-lavender/30 bg-lavender-accent/40 p-1.5 shadow-lg"
+            className="absolute top-full left-0 right-0 z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-lavender/40 bg-card p-1.5 shadow-xl"
             role="listbox"
           >
             {options.map((option) => (

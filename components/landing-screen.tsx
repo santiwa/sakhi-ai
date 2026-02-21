@@ -13,14 +13,17 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
     {
       name: "Ragi Vegetable Chilla",
       tags: ["High calcium", "Iron-rich"],
+      image: "/images/ragi-chilla.jpg",
     },
     {
       name: "Palak Chana Bowl",
       tags: ["PCOS-friendly", "High protein"],
+      image: "/images/palak-chana-bowl.jpg",
     },
     {
       name: "Methi Thepla with Curd",
       tags: ["Hormone support", "Energy boost"],
+      image: "/images/methi-thepla.jpg",
     },
   ]
 
@@ -74,7 +77,7 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
         </p>
 
         {/* Meal Preview Section */}
-        <div className="mb-12 w-full">
+        <div className="mb-12 w-full max-w-2xl">
           <h2 className="mb-5 text-center text-lg font-semibold text-lavender-deep">
             See how Sakhi personalizes your meals
           </h2>
@@ -84,9 +87,9 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
                 key={idx}
                 className="flex-shrink-0 w-48 md:w-52 rounded-2xl border border-lavender-accent/60 bg-card overflow-hidden shadow-sm hover:shadow-md transition-shadow"
               >
-                <div className="relative h-32 md:h-36 overflow-hidden bg-lavender-accent/20">
+                <div className="relative h-36 md:h-40 overflow-hidden bg-lavender-accent/20 rounded-t-xl">
                   <Image
-                    src="/images/meal-placeholder.jpg"
+                    src={meal.image}
                     alt={meal.name}
                     fill
                     className="object-cover"
@@ -100,7 +103,7 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
                     {meal.tags.map((tag, tagIdx) => (
                       <span
                         key={tagIdx}
-                        className="inline-block rounded-full bg-lavender-accent/50 px-2 py-0.5 text-xs font-medium text-lavender-deep"
+                        className="inline-block rounded-full bg-lavender-accent/50 px-2.5 py-1 text-xs font-medium text-lavender-deep"
                       >
                         {tag}
                       </span>
@@ -113,7 +116,7 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
         </div>
 
         {/* Benefits Strip */}
-        <div className="mb-12 w-full max-w-2xl grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="mb-12 w-full max-w-2xl grid grid-cols-2 md:grid-cols-4 gap-4 px-4">
           <div className="flex flex-col items-center gap-2 text-center p-3 rounded-xl bg-lavender-accent/20">
             <Apple className="h-6 w-6 text-lavender" />
             <p className="text-xs md:text-sm font-medium text-foreground">Personalized nutrition</p>
