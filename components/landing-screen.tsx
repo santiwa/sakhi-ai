@@ -13,12 +13,12 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
     {
       name: "Ragi Vegetable Chilla",
       tags: ["High calcium", "Iron-rich"],
-      image: "/images/ragi-chilla.jpg",
+      image: "/images/ragi-chilla-authentic.jpg",
     },
     {
       name: "Palak Chana Bowl",
       tags: ["PCOS-friendly", "High protein"],
-      image: "/images/palak-chana-bowl.jpg",
+      image: "/images/palak-chana-authentic.jpg",
     },
     {
       name: "Methi Thepla with Curd",
@@ -36,9 +36,9 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
         <div className="absolute top-1/4 right-1/4 h-40 w-40 rounded-full bg-lavender-accent/30 blur-2xl" />
       </div>
 
-      <div className="relative z-10 flex max-w-3xl flex-col items-center">
+      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center">
         {/* Lotus illustration */}
-        <div className="mb-8 flex items-center justify-center">
+        <div className="mb-8 flex items-center justify-center w-full">
           <div className="relative h-40 w-40 md:h-48 md:w-48 overflow-hidden rounded-full border-4 border-lavender-accent/50 shadow-lg">
             <Image
               src="/images/lotus-hero.jpg"
@@ -67,17 +67,21 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
         </div>
 
         {/* Title */}
-        <h1 className="mb-3 text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-lavender-deep text-balance leading-tight">
-          Personalized Indian meals for your body, hormones & health goals.
-        </h1>
+        <div className="mb-3 flex w-full justify-center">
+          <h1 className="max-w-2xl text-center text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-lavender-deep text-balance leading-tight">
+            Personalized Indian meals for your body, hormones & health goals.
+          </h1>
+        </div>
 
         {/* Sub-headline */}
-        <p className="mb-10 max-w-2xl text-center text-base md:text-lg leading-relaxed text-muted-foreground text-pretty">
-          Built for women across every life stage — from PCOS and thyroid care to pregnancy, postpartum, perimenopause and menopause.
-        </p>
+        <div className="mb-10 flex w-full justify-center">
+          <p className="max-w-2xl text-center text-base md:text-lg leading-relaxed text-muted-foreground text-pretty">
+            Built for women across every life stage — from PCOS and thyroid care to pregnancy, postpartum, perimenopause and menopause.
+          </p>
+        </div>
 
         {/* Meal Preview Section */}
-        <div className="mb-12 w-full max-w-2xl">
+        <div className="mb-12 w-full max-w-3xl">
           <h2 className="mb-5 text-center text-lg font-semibold text-lavender-deep">
             See how Sakhi personalizes your meals
           </h2>
@@ -85,9 +89,9 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
             {exampleMeals.map((meal, idx) => (
               <div
                 key={idx}
-                className="flex-shrink-0 w-48 md:w-52 rounded-2xl border border-lavender-accent/60 bg-card overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                className="flex-shrink-0 w-52 rounded-2xl border border-lavender-accent/60 bg-card overflow-hidden shadow-sm hover:shadow-md transition-shadow"
               >
-                <div className="relative h-36 md:h-40 overflow-hidden bg-lavender-accent/20 rounded-t-xl">
+                <div className="relative h-40 w-full overflow-hidden bg-lavender-accent/20 rounded-t-xl">
                   <Image
                     src={meal.image}
                     alt={meal.name}
@@ -116,7 +120,7 @@ export function LandingScreen({ onStart }: LandingScreenProps) {
         </div>
 
         {/* Benefits Strip */}
-        <div className="mb-12 w-full max-w-2xl grid grid-cols-2 md:grid-cols-4 gap-4 px-4">
+        <div className="mb-12 w-full max-w-3xl grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="flex flex-col items-center gap-2 text-center p-3 rounded-xl bg-lavender-accent/20">
             <Apple className="h-6 w-6 text-lavender" />
             <p className="text-xs md:text-sm font-medium text-foreground">Personalized nutrition</p>

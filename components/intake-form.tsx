@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { ArrowLeft, ChevronDown, X, Loader } from "lucide-react"
+import { ChevronDown, X, Loader } from "lucide-react"
+import { OnboardingHeader } from "@/components/onboarding-header"
 import type { FormData } from "@/lib/meal-data"
 
 interface IntakeFormProps {
@@ -382,25 +383,15 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
     }
   }
   return (
-    <main className="min-h-screen bg-lavender-light px-4 py-6">
+    <main className="min-h-screen bg-lavender-light px-4 py-8 md:py-12">
       <div className="mx-auto max-w-2xl">
-        {/* Back button */}
-        <button
-          onClick={onBack}
-          disabled={isSubmitting}
-          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </button>
-
-        {/* Step Indicator */}
-        <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Step 1 of 2 — About your body
-          </p>
-          <div className="mt-2 h-1.5 w-12 rounded-full bg-lavender" />
-        </div>
+        {/* Onboarding Header */}
+        <OnboardingHeader
+          stepNumber={1}
+          totalSteps={3}
+          stepTitle="STEP 1 OF 3 — ABOUT YOUR BODY"
+          onBack={onBack}
+        />
 
         {/* Card */}
         <div className="rounded-3xl bg-card p-6 shadow-sm md:p-10">

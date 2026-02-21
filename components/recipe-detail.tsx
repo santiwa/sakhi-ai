@@ -3,7 +3,8 @@
 import { useState, useMemo } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, ChevronDown, ShoppingCart, Utensils } from "lucide-react"
+import { ChevronDown, ShoppingCart, Utensils } from "lucide-react"
+import { OnboardingHeader } from "@/components/onboarding-header"
 import { toast } from "sonner"
 import type { Recipe, CartItem } from "@/lib/meal-data"
 
@@ -72,16 +73,15 @@ export function RecipeDetail({
   const swiggyQuery = zomatoQuery
 
   return (
-    <main className="min-h-screen bg-lavender-light px-4 py-8">
-      <div className="mx-auto max-w-3xl">
-        {/* Back button */}
-        <button
-          onClick={onBack}
-          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </button>
+    <main className="min-h-screen bg-lavender-light px-4 py-8 md:py-12">
+      <div className="mx-auto max-w-2xl">
+        {/* Onboarding Header */}
+        <OnboardingHeader
+          stepNumber={3}
+          totalSteps={3}
+          stepTitle="STEP 3 OF 3 — YOUR SAKHI MEALS"
+          onBack={onBack}
+        />
 
         {/* Hero Image */}
         <div className="relative mb-6 h-64 w-full overflow-hidden rounded-2xl">
@@ -94,8 +94,8 @@ export function RecipeDetail({
           />
         </div>
 
-        {/* Header */}
-        <div className="mb-8 rounded-2xl bg-card p-6">
+        {/* Card */}
+        <div className="rounded-3xl bg-card p-6 shadow-sm md:p-10">
           <h1 className="text-3xl font-bold text-foreground mb-2">
             {recipe.name}
           </h1>

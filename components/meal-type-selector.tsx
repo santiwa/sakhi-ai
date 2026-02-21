@@ -3,7 +3,8 @@
 import { useState } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Clock, Heart, BookOpen } from "lucide-react"
+import { OnboardingHeader } from "@/components/onboarding-header"
+import { Clock, Heart, BookOpen } from "lucide-react"
 import { generateMealSuggestions } from "@/lib/meal-data"
 import type { FormData, Recipe } from "@/lib/meal-data"
 
@@ -76,29 +77,24 @@ export function MealTypeSelector({
       selectedMealType
 
     return (
-      <main className="min-h-screen bg-lavender-light px-4 py-8">
+      <main className="min-h-screen bg-lavender-light px-4 py-8 md:py-12">
         <div className="mx-auto max-w-2xl">
-          {/* Back button */}
-          <button
-            onClick={handleBackFromSuggestions}
-            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back
-          </button>
+          {/* Onboarding Header */}
+          <OnboardingHeader
+            stepNumber={2}
+            totalSteps={3}
+            stepTitle="STEP 2 OF 3 — FOOD PREFERENCES"
+            onBack={handleBackFromSuggestions}
+          />
 
-          {/* Header */}
-          <div className="mb-8">
+          {/* Card */}
+          <div className="rounded-3xl bg-card p-6 shadow-sm md:p-10">
             <h2 className="mb-2 text-2xl font-bold text-foreground md:text-3xl text-balance">
               Choose your {mealTypeLabel.toLowerCase()}
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="mb-8 text-sm text-muted-foreground">
               Personalized options based on your profile
             </p>
-          </div>
-
-          {/* Suggestions */}
-          <div className="flex flex-col gap-4">
             {suggestions.map((meal, idx) => (
               <button
                 key={meal.id}
@@ -138,29 +134,24 @@ export function MealTypeSelector({
   }
 
   return (
-    <main className="min-h-screen bg-lavender-light px-4 py-8">
+    <main className="min-h-screen bg-lavender-light px-4 py-8 md:py-12">
       <div className="mx-auto max-w-2xl">
-        {/* Back button */}
-        <button
-          onClick={onBack}
-          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back
-        </button>
+        {/* Onboarding Header */}
+        <OnboardingHeader
+          stepNumber={2}
+          totalSteps={3}
+          stepTitle="STEP 2 OF 3 — FOOD PREFERENCES"
+          onBack={onBack}
+        />
 
-        {/* Header */}
-        <div className="mb-10">
+        {/* Card */}
+        <div className="rounded-3xl bg-card p-6 shadow-sm md:p-10">
           <h2 className="mb-2 text-2xl font-bold text-foreground md:text-3xl text-balance">
             What are you hungry for?
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="mb-10 text-sm text-muted-foreground">
             Choose a meal type to get personalized suggestions
           </p>
-        </div>
-
-        {/* Meal Type Cards */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {MEAL_TYPES.map((mealType) => (
             <button
               key={mealType.type}
