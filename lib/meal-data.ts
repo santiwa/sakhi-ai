@@ -74,7 +74,7 @@ function getAllMeals(mealType: string): Meal[] {
 function getCandidates(mealType: string, diet: string): Meal[] {
   let pool = getAllMeals(mealType)
 
-  if (diet === "veg" || diet === "Veg") {
+  if (diet === "veg" || diet === "Veg" || diet === "Vegetarian") {
     pool = pool.filter(m => !m.tags.some(t => ["Egg", "Chicken", "Fish"].includes(t)))
   }
 
@@ -109,7 +109,7 @@ function pickThree(pool: Meal[]): Meal[] {
 
 // ============== 5️⃣ ENSURE ≥1 NON-VEG FOR NON-VEG USERS ==============
 function ensureNonVeg(meals: Meal[], mealType: string, diet: string): Meal[] {
-  if (diet !== "non-veg" && diet !== "Non-veg") return meals
+  if (diet !== "non-veg" && diet !== "Non-veg" && diet !== "Non-vegetarian") return meals
 
   const hasNonVeg = meals.some(m => m.tags.some(t => ["Egg", "Chicken", "Fish"].includes(t)))
   if (hasNonVeg) return meals
