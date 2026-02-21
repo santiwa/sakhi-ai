@@ -4,7 +4,7 @@ import { useState } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { OnboardingHeader } from "@/components/onboarding-header"
-import { Clock, UtensilsCrossed, Moon, Leaf, Cake } from "lucide-react"
+import { Clock, UtensilsCrossed, Moon, Leaf } from "lucide-react"
 import { generateMealSuggestions } from "@/lib/meal-data"
 import type { FormData, Recipe } from "@/lib/meal-data"
 
@@ -38,12 +38,6 @@ const MEAL_TYPES = [
     label: "Snack",
     subtext: "Quick energy",
     icon: Leaf,
-  },
-  {
-    type: "dessert",
-    label: "Dessert",
-    subtext: "Optional sweet treat",
-    icon: Cake,
   },
 ]
 

@@ -3,17 +3,61 @@ export interface MealItem {
   note: string
 }
 
-export interface DayPlan {
-  day: number
-  focus: string
-  meals: {
-    breakfast: MealItem
-    midMorningSnack: MealItem
-    lunch: MealItem
-    eveningSnack: MealItem
-    dinner: MealItem
-  }
+const MEAL_IMAGE_MAP: Record<string, string> = {
+  // Breakfast
+  "Vegetable Poha": "/images/poha.jpg",
+  "Moong Dal Chilla": "/images/moong_dal_chilla.jpg",
+  "Ragi Dosa with Chutney": "/images/ragi_dosa.jpg",
+  "Idli with Sambar": "/images/idli_sambar.jpg",
+  "Masala Dosa": "/images/masala_dosa.jpg",
+  "Upma": "/images/upma.jpg",
+  "Appam with Stew": "/images/appam_stew.jpg",
+  
+  // Lunch
+  "Palak Paneer with Roti": "/images/roti_palak_paneer.jpg",
+  "Dal Tadka with Brown Rice": "/images/dal_rice.jpg",
+  "Rajma Chawal": "/images/dal_rice.jpg",
+  "Chole with Jeera Rice": "/images/dal_rice.jpg",
+  "Vegetable Stew with Appam": "/images/appam_stew.jpg",
+  "Vegetable Khichdi": "/images/veg_khichdi.jpg",
+  "Sambar Rice": "/images/sambar_rice.jpg",
+  
+  // Dinner
+  "Methi Thepla with Curd": "/images/ragi_roti.jpg",
+  "Paneer Tikka Wrap": "/images/roti_palak_paneer.jpg",
+  "Moong Dal Khichdi with Ghee": "/images/moong_khichdi.jpg",
+  "Vegetable Daliya": "/images/veg_daliya.jpg",
+  "Lauki Chana Dal": "/images/lauki_chana_dal.jpg",
+  "Vegetable Soup with Paneer": "/images/veg_soup_paneer.jpg",
+  "Ragi Roti with Sabzi": "/images/ragi_roti.jpg",
+  
+  // Snack
+  "Roasted Chickpeas": "/images/roasted_chana.jpg",
+  "Peanut Chaat": "/images/peanut_chaat.jpg",
+  "Sprouts Salad": "/images/sprouts.jpg",
+  "Makhana": "/images/makhana.jpg",
+  "Fruit & Nuts": "/images/fruit_nuts.jpg",
+  
+  // Egg/Chicken (Non-veg)
+  "Egg Bhurji with Roti": "/images/roti_palak_paneer.jpg",
+  "Chicken Curry with Brown Rice": "/images/dal_rice.jpg",
+  "Fish Curry with Rice": "/images/dal_rice.jpg",
+  "Grilled Chicken Salad": "/images/sprouts.jpg",
+  "Egg Fried Rice with Veggies": "/images/dal_rice.jpg",
+  
+  // Desserts
+  "Jaggery Ladoo": "/images/jaggery_ladoo.jpg",
+  "Ragi Halwa": "/images/ragi_halwa.jpg",
+  "Kheer": "/images/kheer.jpg",
+  "Date Nut Bite": "/images/date_nut_bite.jpg",
+  "Til Ladoo": "/images/til_ladoo.jpg",
+  "Dark Chocolate": "/images/til_ladoo.jpg",
 }
+
+function getImageForMeal(mealName: string): string {
+  return MEAL_IMAGE_MAP[mealName] || "/images/meal-placeholder.jpg"
+}
+
 
 export interface FormData {
   age: number
@@ -121,7 +165,6 @@ interface MealData {
 function addMissingFields(meal: any): MealData {
   return {
     ...meal,
-    image: meal.image || "/images/meal-placeholder.jpg",
     tags: meal.tags || meal.benefits || ["Indian", "Healthy"],
     nutrition: meal.nutrition || {
       calories: 280,
@@ -883,18 +926,10 @@ export function generateMealSuggestions(
   const pool = isVeg ? vegMeals : nonVegMeals
   const picked = pickUnique(pool, Math.min(count, pool.length))
 
-  const mealImages: Record<string, string> = {
-    breakfast: "/images/idli-sambar.jpg",
-    lunch: "/images/dal-rice-sabzi.jpg",
-    dinner: "/images/moong-dal-khichdi.jpg",
-    snack: "/images/roasted-chana.jpg",
-    dessert: "/images/jaggery-ladoo.jpg",
-  }
-
   return picked.map((meal, i) => ({
     id: `recipe-${Date.now()}-${i}`,
     name: meal.name,
-    image: mealImages[mealType] || "/images/meal-placeholder.jpg",
+    image: getImageForMeal(meal.name),
     mealType: mealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
     servings: 1,
     prepTime: meal.prepTime,

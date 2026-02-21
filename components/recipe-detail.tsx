@@ -11,6 +11,7 @@ import type { Recipe, CartItem } from "@/lib/meal-data"
 interface RecipeDetailProps {
   recipe: Recipe
   mealType: string
+  dessert?: Recipe | null
   onBack: () => void
   onAddToCart?: (items: CartItem[]) => void
 }
@@ -18,6 +19,7 @@ interface RecipeDetailProps {
 export function RecipeDetail({
   recipe,
   mealType,
+  dessert,
   onBack,
   onAddToCart,
 }: RecipeDetailProps) {
@@ -326,9 +328,40 @@ export function RecipeDetail({
                 </a>
               </div>
             </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
+
+        {/* Dessert Section */}
+        {dessert && (
+          <div className="rounded-2xl border border-lavender/30 bg-lavender-accent/20 p-6">
+            <h3 className="mb-4 flex items-center gap-2 font-bold text-foreground">
+              <span className="text-lg">🍯</span>
+              Paired dessert
+            </h3>
+            <div className="flex items-start gap-4">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg">
+                <Image
+                  src={dessert.image}
+                  alt={dessert.name}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex-1">
+                <h4 className="font-bold text-foreground">{dessert.name}</h4>
+                <p className="mt-0.5 text-xs text-muted-foreground">{dessert.note}</p>
+                <div className="mt-2 flex gap-1 flex-wrap">
+                  {dessert.tags.slice(0, 2).map((tag) => (
+                    <span key={tag} className="inline-block rounded-full bg-lavender-accent px-2 py-0.5 text-[10px] font-medium text-lavender-deep">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
     </main>
   )
 }

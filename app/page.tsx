@@ -6,6 +6,7 @@ import { IntakeForm } from "@/components/intake-form"
 import { MealTypeSelector } from "@/components/meal-type-selector"
 import { RecipeDetail } from "@/components/recipe-detail"
 import { ShoppingCart } from "@/components/shopping-cart"
+import { DessertModal } from "@/components/dessert-modal"
 import type { FormData, Recipe, CartItem } from "@/lib/meal-data"
 
 type Screen =
@@ -21,6 +22,8 @@ export default function Home() {
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null)
   const [selectedMealType, setSelectedMealType] = useState<string | null>(null)
   const [cartItems, setCartItems] = useState<CartItem[]>([])
+  const [showDessertModal, setShowDessertModal] = useState(false)
+  const [selectedDessert, setSelectedDessert] = useState<Recipe | null>(null)
 
   const handleStartFormData = () => {
     setCurrentScreen("intake-form")
@@ -34,6 +37,17 @@ export default function Home() {
   const handleSelectMeal = (meal: Recipe, mealType: string) => {
     setSelectedRecipe(meal)
     setSelectedMealType(mealType)
+    setShowDessertModal(true)
+  }
+
+  const handleAddDessert = (dessert: Recipe) => {
+    setSelectedDessert(dessert)
+    setShowDessertModal(false)
+    setCurrentScreen("recipe-detail")
+  }
+
+  const handleSkipDessert = () => {
+    setShowDessertModal(false)
     setCurrentScreen("recipe-detail")
   }
 
@@ -74,10 +88,18 @@ export default function Home() {
         />
       )}
 
+      {showDessertModal && selectedRecipe && (
+        <DessertModal
+          onAddDessert={handleAddDessert}
+          onSkip={handleSkipDessert}
+        />
+      )}
+
       {currentScreen === "recipe-detail" && selectedRecipe && (
         <RecipeDetail
           recipe={selectedRecipe}
           mealType={selectedMealType || "meal"}
+          dessert={selectedDessert}
           onBack={() => setCurrentScreen("meal-type-selector")}
           onAddToCart={handleAddToCart}
         />
