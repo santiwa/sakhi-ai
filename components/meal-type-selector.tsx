@@ -5,7 +5,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { OnboardingHeader } from "@/components/onboarding-header"
 import { Clock, UtensilsCrossed, Moon, Leaf } from "lucide-react"
-import { generateMealSuggestions } from "@/lib/meal-data"
+import { generateMealSuggestions, isNonVegDiet, getOrCreateNonVegMeal } from "@/lib/meal-data"
 import type { FormData, Recipe } from "@/lib/meal-data"
 
 interface MealTypeSelectorProps {
@@ -65,21 +65,11 @@ export function MealTypeSelector({
       3
     )
 
-    // Apply non-veg meal logic
-    if (formData.dietPreference === "Non-veg" || formData.dietPreference === "Egg") {
-      const hasNonVeg = meals.some(meal => 
-        meal.tags.some(tag => tag.toLowerCase().includes("egg") || 
-                             tag.toLowerCase().includes("chicken") || 
-                             tag.toLowerCase().includes("fish"))
-      )
-      
-      if (!hasNonVeg && meals.length > 0) {
-        // Replace 3rd meal with a non-veg meal
-        meals[2] = generateMealSuggestions(
-          formData,
-          mealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
-          1
-        )[0]
+    // Apply non-veg meal logic - ensure at least 1 non-veg meal for non-veg users
+    if (isNonVegDiet(formData.dietPreference)) {
+      const nonVegMeal = getOrCreateNonVegMeal(meals, mealType, formData)
+      if (nonVegMeal) {
+        meals[2] = nonVegMeal
       }
     }
 
@@ -100,19 +90,10 @@ export function MealTypeSelector({
     )
 
     // Apply non-veg meal logic
-    if (formData.dietPreference === "Non-veg" || formData.dietPreference === "Egg") {
-      const hasNonVeg = meals.some(meal => 
-        meal.tags.some(tag => tag.toLowerCase().includes("egg") || 
-                             tag.toLowerCase().includes("chicken") || 
-                             tag.toLowerCase().includes("fish"))
-      )
-      
-      if (!hasNonVeg && meals.length > 0) {
-        meals[2] = generateMealSuggestions(
-          formData,
-          selectedMealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
-          1
-        )[0]
+    if (isNonVegDiet(formData.dietPreference)) {
+      const nonVegMeal = getOrCreateNonVegMeal(meals, selectedMealType, formData)
+      if (nonVegMeal) {
+        meals[2] = nonVegMeal
       }
     }
 
@@ -260,71 +241,6 @@ export function MealTypeSelector({
                 Regenerations left: {MAX_REGENERATIONS - regenerationCount}
               </span>
             </div>
-
-            {/* Product Depth Section */}
-            <div className="mt-10 pt-8 border-t border-lavender/20">
-              <h3 className="text-lg font-bold text-foreground mb-6">
-                How Sakhi personalizes for you
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="rounded-lg bg-lavender-accent/20 p-4">
-                  <h4 className="font-semibold text-foreground text-sm mb-1">
-                    Adaptive meals
-                  </h4>
-                  <p className="text-xs text-muted-foreground">
-                    Meals adjust to your goals & health needs
-                  </p>
-                </div>
-                <div className="rounded-lg bg-lavender-accent/20 p-4">
-                  <h4 className="font-semibold text-foreground text-sm mb-1">
-                    Cycle sync nutrition
-                  </h4>
-                  <p className="text-xs text-muted-foreground">
-                    Foods aligned with hormonal phases
-                  </p>
-                </div>
-                <div className="rounded-lg bg-lavender-accent/20 p-4">
-                  <h4 className="font-semibold text-foreground text-sm mb-1">
-                    Life-stage nutrition
-                  </h4>
-                  <p className="text-xs text-muted-foreground">
-                    PCOS, pregnancy, menopause support
-                  </p>
-                </div>
-                <div className="rounded-lg bg-lavender-accent/20 p-4">
-                  <h4 className="font-semibold text-foreground text-sm mb-1">
-                    Weekly balanced plans
-                  </h4>
-                  <p className="text-xs text-muted-foreground">
-                    Diverse Indian meals across days
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Trust / Science Section */}
-            <div className="mt-10 pt-8 border-t border-lavender/20">
-              <h3 className="text-lg font-bold text-foreground mb-3">
-                The Sakhi Nutrition Intelligence
-              </h3>
-              <ul className="text-sm text-muted-foreground space-y-2">
-                <li>• Built on Indian nutrition science</li>
-                <li>• Condition-specific food mapping</li>
-                <li>• Hormone-supportive nutrient logic</li>
-                <li>• Indian regional meal dataset</li>
-              </ul>
-              <p className="text-xs text-muted-foreground mt-4 italic">
-                AI considers your diet, health needs, and goals to recommend supportive meals.
-              </p>
-            </div>
-
-            {/* Closing Note */}
-            <div className="mt-10 pt-8 border-t border-lavender/20 text-center">
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Thank you for trusting Sakhi with your nutrition<br />
-                Enjoy your nourishing meal — we look forward to seeing you again soon.
-              </p>
-            </div>
           </div>
         </div>
       </main>
@@ -372,6 +288,22 @@ export function MealTypeSelector({
                 </button>
               )
             })}
+          </div>
+
+          {/* The Sakhi Nutrition Intelligence */}
+          <div className="mt-10 pt-8 border-t border-lavender/20">
+            <h3 className="text-lg font-bold text-foreground mb-4">
+              The Sakhi Nutrition Intelligence
+            </h3>
+            <ul className="text-sm text-muted-foreground space-y-2">
+              <li>• Built on Indian nutrition science</li>
+              <li>• Condition-specific food mapping</li>
+              <li>• Hormone-supportive nutrient logic</li>
+              <li>• Indian regional meal dataset</li>
+            </ul>
+            <p className="text-xs text-muted-foreground mt-3 italic">
+              AI uses your diet, health needs, and goals to recommend supportive meals.
+            </p>
           </div>
         </div>
       </div>

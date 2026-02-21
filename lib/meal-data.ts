@@ -1,5 +1,45 @@
 import { mealDatabase, Meal } from "@/lib/mealDatabase"
 
+// Helper function to check if diet preference includes non-veg
+export function isNonVegDiet(diet: string): boolean {
+  return diet.toLowerCase() === "non-veg" || diet.toLowerCase() === "egg"
+}
+
+// Non-veg meal variants mapping veg meals to non-veg versions
+const nonVegVariants: Record<string, { name: string; tags: string[] }> = {
+  "Vegetable Poha": { name: "Egg Poha", tags: ["High protein", "Light", "Egg"] },
+  "Moong Dal Chilla": { name: "Egg Moong Dal Chilla", tags: ["High protein", "Low GI", "Egg"] },
+  "Roti with Vegetable Sabzi": { name: "Chicken Tikka with Roti", tags: ["High protein", "Chicken"] },
+  "Vegetable Pulao": { name: "Fish Biryani", tags: ["Aromatic", "Fish", "High protein"] },
+  "Paneer Bhurji with Roti": { name: "Egg Bhurji with Roti", tags: ["High protein", "Egg"] },
+}
+
+// Helper to create non-veg meal if user is non-veg and current meals are all veg
+export function getOrCreateNonVegMeal(meals: Recipe[], mealType: string, formData: FormData): Recipe | null {
+  if (!isNonVegDiet(formData.dietPreference)) return null
+
+  const hasNonVeg = meals.some(meal =>
+    meal.tags.includes("Egg") || meal.tags.includes("Chicken") || meal.tags.includes("Fish")
+  )
+
+  if (hasNonVeg) return null
+
+  // Try to find a non-veg variant from the suggestions
+  for (const meal of meals) {
+    if (nonVegVariants[meal.name]) {
+      const variant = nonVegVariants[meal.name]
+      return {
+        ...meal,
+        name: variant.name,
+        tags: variant.tags,
+        id: `${meal.id}-nonveg`,
+      }
+    }
+  }
+
+  return null
+}
+
 export interface MealItem {
   name: string
   note: string

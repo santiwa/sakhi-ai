@@ -362,6 +362,14 @@ export function RecipeDetail({
             </div>
           </div>
         )}
+
+        {/* Thank-you Note */}
+        <div className="mt-10 pt-8 border-t border-lavender/20 text-center">
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Thank you for trusting Sakhi with your nutrition<br />
+            Enjoy your nourishing meal — we look forward to seeing you again soon.
+          </p>
+        </div>
     </main>
   )
 }
