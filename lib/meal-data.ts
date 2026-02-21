@@ -1068,19 +1068,32 @@ export function generateMealSuggestions(
     mealsPool = mealDatabase.snack
   }
 
+  // Filter by user profile
   const filteredMeals = filterMealsByUserProfile(
     mealsPool,
     formData.healthConditions,
     formData.nutritionGoals
   )
 
-  const selectedMeals =
-    filteredMeals.length > 0
-      ? pickUnique(filteredMeals, Math.min(count, filteredMeals.length))
-      : pickUnique(mealsPool, Math.min(count, mealsPool.length))
+  // Always return up to 3 meals
+  // First priority: filtered meals
+  let selectedMeals: Meal[] = []
+  
+  if (filteredMeals.length >= count) {
+    selectedMeals = pickUnique(filteredMeals, count)
+  } else if (filteredMeals.length > 0) {
+    // Add filtered meals first
+    selectedMeals = [...filteredMeals]
+    // Fill remaining with fallback meals from same type
+    const remaining = count - filteredMeals.length
+    const fallbackMeals = mealsPool.filter(meal => !filteredMeals.includes(meal))
+    selectedMeals.push(...pickUnique(fallbackMeals, remaining))
+  } else {
+    // No filtered meals, use all meals from type
+    selectedMeals = pickUnique(mealsPool, Math.min(count, mealsPool.length))
+  }
 
   return selectedMeals.map((meal, i) => {
-    const recipeData = getSampleRecipeData(meal.name)
     return {
       id: `recipe-${Date.now()}-${i}`,
       name: meal.name,
@@ -1092,9 +1105,9 @@ export function generateMealSuggestions(
       note: meal.description,
       benefits: Array.isArray(meal.supports) ? meal.supports : Object.keys(meal.supports),
       tags: meal.tags,
-      ingredients: recipeData.ingredients,
-      steps: recipeData.steps,
-      tips: recipeData.tips,
+      ingredients: meal.ingredients,
+      steps: meal.steps,
+      tips: [],
       nutrition: {
         calories: meal.nutrition.calories || 280,
         protein: meal.nutrition.protein_g || 0,
