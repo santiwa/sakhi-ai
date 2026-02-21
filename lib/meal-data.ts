@@ -1,9 +1,9 @@
+import { mealDatabase, Meal } from "@/lib/mealDatabase"
+
 export interface MealItem {
   name: string
   note: string
 }
-
-import { mealDatabase, Meal } from "@/lib/mealDatabase"
 
 const MEAL_IMAGE_MAP: Record<string, string> = {
   // Breakfast
@@ -943,110 +943,6 @@ function filterMealsByUserProfile(
 
     return matchesCondition || matchesGoal || userConditions.length === 0
   })
-}
-
-function getSampleRecipeData(mealName: string) {
-  const recipeMap: Record<string, { ingredients: any[]; steps: string[]; tips: string[] }> = {
-    "Idli with Sambar": {
-      ingredients: [
-        {
-          section: "For Idli",
-          ingredients: [
-            { name: "Rice", qty: 2, unit: "cups" },
-            { name: "Urad Dal", qty: 1, unit: "cup" },
-            { name: "Salt", qty: "1", unit: "tsp" },
-          ],
-        },
-      ],
-      steps: [
-        "Soak rice and urad dal separately for 4 hours",
-        "Grind to smooth batter, let ferment overnight",
-        "Pour into oiled idli molds and steam for 10 minutes",
-        "Serve hot with sambar and chutney",
-      ],
-      tips: ["Fermentation is key for fluffy idlis", "Steam in water bath for best results"],
-    },
-    "Masala Dosa": {
-      ingredients: [
-        {
-          section: "For Dosa",
-          ingredients: [
-            { name: "Rice", qty: 2, unit: "cups" },
-            { name: "Urad Dal", qty: 1, unit: "cup" },
-            { name: "Salt", qty: "1", unit: "tsp" },
-          ],
-        },
-      ],
-      steps: [
-        "Prepare dosa batter (rice + urad dal fermented)",
-        "Heat griddle until very hot",
-        "Pour batter in circular motion and spread thin",
-        "Cook until crispy, add potato filling",
-        "Fold and serve hot with sambar and chutney",
-      ],
-      tips: ["Consistency of batter should be like buttermilk", "Use ghee for better taste"],
-    },
-    "Vegetable Poha": {
-      ingredients: [
-        {
-          section: "Main",
-          ingredients: [
-            { name: "Flattened Rice (Poha)", qty: 2, unit: "cups" },
-            { name: "Peas", qty: "0.5", unit: "cup" },
-            { name: "Peanuts", qty: "0.25", unit: "cup" },
-            { name: "Onion", qty: 1, unit: "medium" },
-            { name: "Turmeric", qty: "0.5", unit: "tsp" },
-          ],
-        },
-      ],
-      steps: [
-        "Heat oil in pan, add mustard seeds",
-        "Add onions, peas, and peanuts",
-        "Soak poha lightly in water for 2 minutes",
-        "Add poha and turmeric to the pan",
-        "Mix well and cook for 2-3 minutes",
-        "Garnish with cilantro and serve",
-      ],
-      tips: ["Don't soak poha for too long", "Add lime juice for tanginess"],
-    },
-    "Dal with Steamed Rice": {
-      ingredients: [
-        {
-          section: "Dal",
-          ingredients: [
-            { name: "Moong Dal", qty: 1, unit: "cup" },
-            { name: "Turmeric", qty: "0.5", unit: "tsp" },
-            { name: "Salt", qty: "1", unit: "tsp" },
-            { name: "Water", qty: 3, unit: "cups" },
-          ],
-        },
-      ],
-      steps: [
-        "Wash and pressure cook dal with water and turmeric for 2 whistles",
-        "Heat ghee, add mustard seeds and curry leaves",
-        "Pour tadka on the cooked dal",
-        "Serve hot with steamed rice",
-      ],
-      tips: ["Add jaggery or palm sugar for slight sweetness", "Consistency should be thick but pourable"],
-    },
-  }
-
-  return recipeMap[mealName] || {
-    ingredients: [
-      {
-        section: "Main Ingredients",
-        ingredients: [
-          { name: "Main ingredient", qty: 1, unit: "serving" },
-        ],
-      },
-    ],
-    steps: [
-      "Prepare all ingredients",
-      "Cook as per your preference",
-      "Serve hot and enjoy",
-    ],
-    tips: ["Enjoy with fresh accompaniments"],
-  }
 }
 
 export function generateMealSuggestions(
