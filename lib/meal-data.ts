@@ -95,10 +95,17 @@ function pickThree(pool: Meal[]): Meal[] {
   if (pool.length === 0) return []
 
   const shuffled = [...pool].sort(() => 0.5 - Math.random())
-  let selected = shuffled.slice(0, 3)
+  let selected = shuffled.slice(0, Math.min(3, shuffled.length))
 
-  while (selected.length < 3 && pool.length > 0) {
-    const randomMeal = pool[Math.floor(Math.random() * pool.length)]
+  // If we have less than 3 meals, return what we have (no infinite loop)
+  if (selected.length >= 3 || pool.length <= 3) {
+    return selected.slice(0, 3)
+  }
+
+  // Only add duplicates if necessary and we have very few unique meals
+  const candidates = pool.filter(m => !selected.find(s => s.id === m.id))
+  while (selected.length < 3 && candidates.length > 0) {
+    const randomMeal = candidates[Math.floor(Math.random() * candidates.length)]
     if (!selected.find(m => m.id === randomMeal.id)) {
       selected.push(randomMeal)
     }
