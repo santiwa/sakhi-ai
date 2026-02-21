@@ -5,7 +5,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { OnboardingHeader } from "@/components/onboarding-header"
 import { Clock, UtensilsCrossed, Moon, Leaf } from "lucide-react"
-import { generateMealSuggestions, resetRegenerationState } from "@/lib/meal-data"
+import { generateMealSuggestions, resetRegenerationState, getMealImage } from "@/lib/meal-data"
 import type { FormData, Recipe } from "@/lib/meal-data"
 
 interface MealTypeSelectorProps {
@@ -143,7 +143,7 @@ export function MealTypeSelector({
                   >
                     <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
                       <Image
-                        src={meal.image}
+                        src={getMealImage(meal)}
                         alt={meal.name}
                         fill
                         className="object-cover"

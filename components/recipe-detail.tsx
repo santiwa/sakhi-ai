@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ChevronDown, ShoppingCart, Utensils } from "lucide-react"
 import { OnboardingHeader } from "@/components/onboarding-header"
 import { toast } from "sonner"
+import { getMealImage } from "@/lib/meal-data"
 import type { Recipe, CartItem } from "@/lib/meal-data"
 
 interface RecipeDetailProps {
@@ -88,7 +89,7 @@ export function RecipeDetail({
         {/* Hero Image */}
         <div className="relative mb-6 h-64 w-full overflow-hidden rounded-2xl">
           <Image
-            src={recipe.image}
+            src={getMealImage(recipe)}
             alt={recipe.name}
             fill
             className="object-cover"
@@ -342,7 +343,7 @@ export function RecipeDetail({
             <div className="flex items-start gap-4">
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg">
                 <Image
-                  src={dessert.image}
+                  src={getMealImage(dessert)}
                   alt={dessert.name}
                   fill
                   className="object-cover"
