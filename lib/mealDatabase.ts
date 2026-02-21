@@ -1086,7 +1086,6 @@ export const mealDatabase: MealDatabase = {
         "Cool and break into pieces",
       ],
     },
-    },
     {
       id: "dry_fruit_laddu",
       name: "Dry Fruit Laddu",
