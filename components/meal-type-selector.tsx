@@ -5,7 +5,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { OnboardingHeader } from "@/components/onboarding-header"
 import { Clock, UtensilsCrossed, Moon, Leaf } from "lucide-react"
-import { generateMealSuggestions, isNonVegDiet, getOrCreateNonVegMeal } from "@/lib/meal-data"
+import { generateMealSuggestions, isNonVegDiet, ensureNonVegIncluded, filterRepeats } from "@/lib/meal-data"
 import type { FormData, Recipe } from "@/lib/meal-data"
 
 interface MealTypeSelectorProps {
@@ -50,29 +50,30 @@ export function MealTypeSelector({
   const [suggestions, setSuggestions] = useState<Recipe[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [regenerationCount, setRegenerationCount] = useState(0)
+  const [lastSuggestedMealNames, setLastSuggestedMealNames] = useState<string[]>([])
   const MAX_REGENERATIONS = 3
 
   const handleSelectMealType = async (mealType: string) => {
     setSelectedMealType(mealType)
     setIsLoading(true)
     setRegenerationCount(0)
+    setLastSuggestedMealNames([])
     
     await new Promise((resolve) => setTimeout(resolve, 600))
     
+    // Generate meals
     let meals = generateMealSuggestions(
       formData,
       mealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
       3
     )
 
-    // Apply non-veg meal logic - ensure at least 1 non-veg meal for non-veg users
-    if (isNonVegDiet(formData.dietPreference)) {
-      const nonVegMeal = getOrCreateNonVegMeal(meals, mealType, formData)
-      if (nonVegMeal) {
-        meals[2] = nonVegMeal
-      }
-    }
-
+    // Pipeline order: 1. Generate, 2. Remove repeats, 3. Ensure non-veg, 4. Render
+    meals = filterRepeats(meals, lastSuggestedMealNames)
+    meals = ensureNonVegIncluded(meals, mealType, formData.dietPreference)
+    
+    // Store meal names for future regenerations
+    setLastSuggestedMealNames(meals.map(m => m.name))
     setSuggestions(meals)
     setIsLoading(false)
   }
@@ -83,20 +84,19 @@ export function MealTypeSelector({
     setIsLoading(true)
     await new Promise((resolve) => setTimeout(resolve, 600))
 
+    // Generate new meals
     let meals = generateMealSuggestions(
       formData,
       selectedMealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
       3
     )
 
-    // Apply non-veg meal logic
-    if (isNonVegDiet(formData.dietPreference)) {
-      const nonVegMeal = getOrCreateNonVegMeal(meals, selectedMealType, formData)
-      if (nonVegMeal) {
-        meals[2] = nonVegMeal
-      }
-    }
-
+    // Pipeline order: 1. Generate, 2. Remove repeats, 3. Ensure non-veg, 4. Render
+    meals = filterRepeats(meals, lastSuggestedMealNames)
+    meals = ensureNonVegIncluded(meals, selectedMealType, formData.dietPreference)
+    
+    // Update meal names for next regeneration
+    setLastSuggestedMealNames(meals.map(m => m.name))
     setSuggestions(meals)
     setRegenerationCount(regenerationCount + 1)
     setIsLoading(false)

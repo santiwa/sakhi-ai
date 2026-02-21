@@ -1,43 +1,83 @@
-import { mealDatabase, Meal } from "@/lib/mealDatabase"
+import { mealDatabase, Meal, NON_VEG_MEALS } from "@/lib/mealDatabase"
 
 // Helper function to check if diet preference includes non-veg
 export function isNonVegDiet(diet: string): boolean {
   return diet.toLowerCase() === "non-veg" || diet.toLowerCase() === "egg"
 }
 
-// Non-veg meal variants mapping veg meals to non-veg versions
-const nonVegVariants: Record<string, { name: string; tags: string[] }> = {
-  "Vegetable Poha": { name: "Egg Poha", tags: ["High protein", "Light", "Egg"] },
-  "Moong Dal Chilla": { name: "Egg Moong Dal Chilla", tags: ["High protein", "Low GI", "Egg"] },
-  "Roti with Vegetable Sabzi": { name: "Chicken Tikka with Roti", tags: ["High protein", "Chicken"] },
-  "Vegetable Pulao": { name: "Fish Biryani", tags: ["Aromatic", "Fish", "High protein"] },
-  "Paneer Bhurji with Roti": { name: "Egg Bhurji with Roti", tags: ["High protein", "Egg"] },
+// Filter out recently suggested meals to prevent repeats on regeneration
+export function filterRepeats(meals: Recipe[], lastSuggestedMealNames: string[]): Recipe[] {
+  if (!lastSuggestedMealNames.length) return meals
+  
+  return meals.filter(meal => !lastSuggestedMealNames.includes(meal.name))
 }
 
-// Helper to create non-veg meal if user is non-veg and current meals are all veg
-export function getOrCreateNonVegMeal(meals: Recipe[], mealType: string, formData: FormData): Recipe | null {
-  if (!isNonVegDiet(formData.dietPreference)) return null
+// Ensure non-veg user gets at least one non-veg meal
+export function ensureNonVegIncluded(
+  meals: Recipe[],
+  mealType: string,
+  diet: string
+): Recipe[] {
+  if (!isNonVegDiet(diet)) return meals
 
   const hasNonVeg = meals.some(meal =>
     meal.tags.includes("Egg") || meal.tags.includes("Chicken") || meal.tags.includes("Fish")
   )
 
-  if (hasNonVeg) return null
+  if (hasNonVeg) return meals
 
-  // Try to find a non-veg variant from the suggestions
-  for (const meal of meals) {
-    if (nonVegVariants[meal.name]) {
-      const variant = nonVegVariants[meal.name]
-      return {
-        ...meal,
-        name: variant.name,
-        tags: variant.tags,
-        id: `${meal.id}-nonveg`,
-      }
-    }
+  // Find non-veg meals available for this meal type
+  const candidates = NON_VEG_MEALS.filter(m => {
+    // Check if mealType matches any possible conversion
+    if (mealType === "breakfast" && !m.tags.some(t => ["Egg"].includes(t))) return false
+    if (mealType === "lunch" && !m.tags.some(t => ["Chicken", "Fish", "Egg"].includes(t))) return false
+    if (mealType === "dinner" && !m.tags.some(t => ["Chicken", "Fish", "Egg"].includes(t))) return false
+    if (mealType === "snack" && !m.tags.some(t => ["Chicken", "Egg"].includes(t))) return false
+    return true
+  })
+
+  if (candidates.length === 0) return meals
+
+  // Randomly select a non-veg meal and replace 3rd meal
+  const randomNonVeg = candidates[Math.floor(Math.random() * candidates.length)]
+  const nonVegRecipe: Recipe = {
+    id: randomNonVeg.id,
+    name: randomNonVeg.name,
+    image: randomNonVeg.image,
+    mealType: mealType as any,
+    servings: 1,
+    prepTime: 15,
+    cookTime: 20,
+    note: randomNonVeg.description,
+    benefits: Array.isArray(randomNonVeg.supports) ? randomNonVeg.supports : Object.keys(randomNonVeg.supports),
+    tags: randomNonVeg.tags,
+    ingredients: [
+      {
+        section: "Ingredients",
+        ingredients: randomNonVeg.ingredients.map((ing) => {
+          const match = ing.match(/^(.+?)\s+([\d.]+)\s+(.+)$/)
+          if (match) {
+            return { name: match[1], qty: parseFloat(match[2]), unit: match[3] }
+          }
+          return { name: ing, qty: 1, unit: "serving" }
+        }),
+      },
+    ],
+    steps: randomNonVeg.steps,
+    tips: [],
+    nutrition: {
+      calories: randomNonVeg.nutrition.calories || 280,
+      protein: randomNonVeg.nutrition.protein_g || 0,
+      calcium: randomNonVeg.nutrition.calcium_mg || 0,
+      iron: randomNonVeg.nutrition.iron_mg || 0,
+      magnesium: randomNonVeg.nutrition.magnesium_mg || 0,
+      potassium: randomNonVeg.nutrition.potassium_mg || 0,
+      fiber: randomNonVeg.nutrition.fiber || 0,
+    },
   }
 
-  return null
+  meals[2] = nonVegRecipe
+  return meals
 }
 
 export interface MealItem {
