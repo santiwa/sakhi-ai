@@ -1,5 +1,29 @@
 import { mealDatabase, Meal, NON_VEG_MEALS } from "@/lib/mealDatabase"
 
+// Non-veg meal image map
+const NON_VEG_IMAGE_MAP: Record<string, string> = {
+  "Egg Bhurji": "/meals/nonveg/egg-bhurji.jpg",
+  "Masala Omelette": "/meals/nonveg/masala-omelette.jpg",
+  "Boiled Eggs": "/meals/nonveg/boiled-eggs.jpg",
+  "Egg Curry": "/meals/nonveg/egg-curry.jpg",
+  "Chicken Daliya": "/meals/nonveg/chicken-daliya.jpg",
+  "Grilled Chicken": "/meals/nonveg/grilled-chicken.jpg",
+  "Chicken Khichdi": "/meals/nonveg/chicken-khichdi.jpg",
+  "Chicken Stir Fry": "/meals/nonveg/chicken-stir-fry.jpg",
+  "Grilled Fish": "/meals/nonveg/grilled-fish.jpg",
+  "Fish Curry": "/meals/nonveg/fish-curry.jpg",
+  "Fish Fry": "/meals/nonveg/fish-fry.jpg",
+  "Chicken Soup": "/meals/nonveg/chicken-soup.jpg",
+}
+
+// Helper to resolve meal image based on diet type
+function resolveMealImage(meal: Meal): string {
+  if (meal.diet === "non-veg") {
+    return NON_VEG_IMAGE_MAP[meal.name] || meal.image
+  }
+  return meal.image
+}
+
 export interface FormData {
   age: number
   height: number
@@ -200,7 +224,7 @@ export function generateMealSuggestions(
     return {
       id: `recipe-${Date.now()}-${i}`,
       name: meal.name,
-      image: meal.image,
+      image: resolveMealImage(meal),
       mealType: mealType as any,
       servings: 1,
       prepTime: 15,
