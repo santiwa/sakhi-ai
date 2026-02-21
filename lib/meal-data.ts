@@ -98,23 +98,62 @@ const dayFocusOptions = [
 
 interface MealData {
   name: string
+  image: string
   note: string
+  tags: string[]
   benefits: string[]
   prepTime: number
   cookTime: number
   tip: string
   ingredients: IngredientsBySection[]
   steps: string[]
+  nutrition: {
+    calories: number
+    protein: number
+    calcium: number
+    iron: number
+    magnesium: number
+    potassium: number
+    fiber: number
+  }
 }
 
-const vegMeals: MealData[] = [
+function addMissingFields(meal: any): MealData {
+  return {
+    ...meal,
+    image: meal.image || "/images/meal-placeholder.jpg",
+    tags: meal.tags || meal.benefits || ["Indian", "Healthy"],
+    nutrition: meal.nutrition || {
+      calories: 280,
+      protein: 10,
+      calcium: 100,
+      iron: 2,
+      magnesium: 40,
+      potassium: 300,
+      fiber: 4,
+    },
+  }
+}
+
+const vegMealsRaw: MealData[] = [
   {
     name: "Vegetable Poha",
+    image: "/images/meal-placeholder.jpg",
     note: "Light, iron-rich start to your morning",
+    tags: ["Quick meal", "Low calorie", "Gluten-free"],
     benefits: ["High in iron", "Low in calories", "Gluten-free"],
     prepTime: 5,
     cookTime: 10,
     tip: "Soak poha for just 2 minutes to keep it fluffy",
+    nutrition: {
+      calories: 240,
+      protein: 6,
+      calcium: 45,
+      iron: 2.5,
+      magnesium: 35,
+      potassium: 280,
+      fiber: 3,
+    },
     ingredients: [
       {
         section: "Dry Goods",
@@ -150,11 +189,22 @@ const vegMeals: MealData[] = [
   },
   {
     name: "Moong Dal Chilla",
+    image: "/images/meal-placeholder.jpg",
     note: "Protein-packed savoury pancake",
+    tags: ["High protein", "Vegetarian", "Fermented"],
     benefits: ["High protein", "Gut-friendly", "Quick meal"],
     prepTime: 35,
     cookTime: 10,
     tip: "Let batter ferment 30 mins for better texture",
+    nutrition: {
+      calories: 280,
+      protein: 12,
+      calcium: 55,
+      iron: 2.2,
+      magnesium: 42,
+      potassium: 310,
+      fiber: 4,
+    },
     ingredients: [
       {
         section: "Dry Goods",
@@ -584,7 +634,9 @@ const vegMeals: MealData[] = [
   },
 ]
 
-const nonVegMeals: MealData[] = [
+const vegMeals = vegMealsRaw.map(addMissingFields)
+
+const nonVegMealsRaw: MealData[] = [
   {
     name: "Egg Bhurji with Roti",
     note: "High-protein morning fuel",
@@ -806,6 +858,8 @@ const nonVegMeals: MealData[] = [
   },
 ]
 
+const nonVegMeals = nonVegMealsRaw.map(addMissingFields)
+
 function shuffleArray<T>(array: T[]): T[] {
   const shuffled = [...array]
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -822,25 +876,36 @@ function pickUnique<T>(pool: T[], count: number): T[] {
 
 export function generateMealSuggestions(
   formData: FormData,
-  mealType: "breakfast" | "lunch" | "dinner" | "snack" = "breakfast",
+  mealType: "breakfast" | "lunch" | "dinner" | "snack" | "dessert" = "breakfast",
   count: number = 3
 ): Recipe[] {
   const isVeg = formData.dietPreference === "Vegetarian"
   const pool = isVeg ? vegMeals : nonVegMeals
   const picked = pickUnique(pool, Math.min(count, pool.length))
 
+  const mealImages: Record<string, string> = {
+    breakfast: "/images/idli-sambar.jpg",
+    lunch: "/images/dal-rice-sabzi.jpg",
+    dinner: "/images/moong-dal-khichdi.jpg",
+    snack: "/images/roasted-chana.jpg",
+    dessert: "/images/jaggery-ladoo.jpg",
+  }
+
   return picked.map((meal, i) => ({
     id: `recipe-${Date.now()}-${i}`,
     name: meal.name,
-    mealType,
+    image: mealImages[mealType] || "/images/meal-placeholder.jpg",
+    mealType: mealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
     servings: 1,
     prepTime: meal.prepTime,
     cookTime: meal.cookTime,
     note: meal.note,
     benefits: meal.benefits,
+    tags: meal.tags,
     ingredients: meal.ingredients,
     steps: meal.steps,
     tips: [meal.tip],
+    nutrition: meal.nutrition,
   }))
 }
 
