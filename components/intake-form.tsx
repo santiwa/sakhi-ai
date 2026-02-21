@@ -1,5 +1,6 @@
 "use client"
 
+// Force rebuild - fixes nested button hydration error
 import { useState, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
