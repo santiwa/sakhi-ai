@@ -103,7 +103,7 @@ export function MealTypeSelector({
                 >
                   <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
                     <Image
-                      src={meal.image || "/images/meal-placeholder.jpg"}
+                      src={meal.image}
                       alt={meal.name}
                       fill
                       className="object-cover"

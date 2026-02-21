@@ -917,32 +917,60 @@ function pickUnique<T>(pool: T[], count: number): T[] {
   return shuffled.slice(0, count)
 }
 
-import { mealDatabase, Meal } from "@/lib/mealDatabase"
+export function generateMealSuggestions(
+  formData: FormData,
+  mealType: "breakfast" | "lunch" | "dinner" | "snack" | "dessert" = "breakfast",
+  count: number = 3
+): Recipe[] {
+  let mealsPool: Meal[] = []
 
-function filterMealsByUserProfile(
-  meals: Meal[],
-  userConditions: string[],
-  userGoals: string[]
-): Meal[] {
-  return meals.filter((meal) => {
-    const mealSupports = Array.isArray(meal.supports)
-      ? meal.supports
-      : Object.keys(meal.supports)
+  if (mealType === "dessert") {
+    mealsPool = mealDatabase.desserts
+  } else if (mealType === "breakfast") {
+    mealsPool = mealDatabase.breakfast
+  } else if (mealType === "lunch") {
+    mealsPool = mealDatabase.lunch
+  } else if (mealType === "dinner") {
+    mealsPool = mealDatabase.dinner
+  } else if (mealType === "snack") {
+    mealsPool = mealDatabase.snack
+  }
 
-    const matchesCondition = userConditions.some((condition) =>
-      mealSupports.some((support) =>
-        support.toLowerCase().includes(condition.toLowerCase())
-      )
-    )
+  const filteredMeals = filterMealsByUserProfile(
+    mealsPool,
+    formData.healthConditions,
+    formData.nutritionGoals
+  )
 
-    const matchesGoal = userGoals.some((goal) =>
-      mealSupports.some((support) =>
-        support.toLowerCase().includes(goal.toLowerCase())
-      )
-    )
+  const selectedMeals =
+    filteredMeals.length > 0
+      ? pickUnique(filteredMeals, Math.min(count, filteredMeals.length))
+      : pickUnique(mealsPool, Math.min(count, mealsPool.length))
 
-    return matchesCondition || matchesGoal || userConditions.length === 0
-  })
+  return selectedMeals.map((meal, i) => ({
+    id: `recipe-${Date.now()}-${i}`,
+    name: meal.name,
+    image: meal.image,
+    mealType: mealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
+    servings: 1,
+    prepTime: 20,
+    cookTime: 20,
+    note: meal.description,
+    benefits: Array.isArray(meal.supports) ? meal.supports : Object.keys(meal.supports),
+    tags: meal.tags,
+    ingredients: [],
+    steps: [],
+    tips: [],
+    nutrition: {
+      calories: meal.nutrition.calories || 280,
+      protein: meal.nutrition.protein_g || 0,
+      calcium: meal.nutrition.calcium_mg || 0,
+      iron: meal.nutrition.iron_mg || 0,
+      magnesium: meal.nutrition.magnesium_mg || 0,
+      potassium: meal.nutrition.potassium_mg || 0,
+      fiber: meal.nutrition.fiber || 0,
+    },
+  }))
 }
 
 export function generateMealSuggestions(

@@ -88,7 +88,7 @@ export function RecipeDetail({
         {/* Hero Image */}
         <div className="relative mb-6 h-64 w-full overflow-hidden rounded-2xl">
           <Image
-            src="/images/meal-placeholder.jpg"
+            src={recipe.image}
             alt={recipe.name}
             fill
             className="object-cover"
