@@ -228,7 +228,7 @@ export const NON_VEG_MEALS: Meal[] = [
   {
     id: "masala_omelette",
     name: "Masala Omelette + Phulka",
-    image: "/images/masala_omelette.jpg",
+    image: "/images/masala_omelette_with_roti.jpg",
     description: "Spiced omelette with whole wheat bread",
     nutrition: { calories: 280, protein_g: 14, carbs_g: 28, fat_g: 12, iron_mg: 2.1, calcium_mg: 40 },
     tags: ["Egg", "High protein"],
@@ -240,7 +240,7 @@ export const NON_VEG_MEALS: Meal[] = [
   {
     id: "egg_bhurji",
     name: "Egg Bhurji + Toast",
-    image: "/images/egg_bhurji.jpg",
+    image: "/images/egg_bhurji_with_toast.jpg",
     description: "Scrambled eggs with vegetables and toast",
     nutrition: { calories: 300, protein_g: 15, carbs_g: 32, fat_g: 11, iron_mg: 2.4 },
     tags: ["Egg", "High protein"],
@@ -275,7 +275,7 @@ export const NON_VEG_MEALS: Meal[] = [
   },
   {
     id: "chicken_soup",
-    name: "Chicken Soup Light",
+    name: "Chicken Soup",
     image: "/images/chicken_soup.jpg",
     description: "Light, healing chicken broth with vegetables",
     nutrition: { calories: 180, protein_g: 12, carbs_g: 12, fat_g: 5, iron_mg: 0.9 },
@@ -288,7 +288,7 @@ export const NON_VEG_MEALS: Meal[] = [
   {
     id: "egg_curry",
     name: "Egg Curry + Phulka",
-    image: "/images/egg_curry.jpg",
+    image: "/images/egg_curry_with_phulka.jpg",
     description: "Spiced egg curry with whole wheat bread",
     nutrition: { calories: 300, protein_g: 18, carbs_g: 26, fat_g: 12, iron_mg: 2.5 },
     tags: ["Egg", "Iron-rich"],
