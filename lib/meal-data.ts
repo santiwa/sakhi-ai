@@ -945,6 +945,110 @@ function filterMealsByUserProfile(
   })
 }
 
+function getSampleRecipeData(mealName: string) {
+  const recipeMap: Record<string, { ingredients: any[]; steps: string[]; tips: string[] }> = {
+    "Idli with Sambar": {
+      ingredients: [
+        {
+          section: "For Idli",
+          ingredients: [
+            { name: "Rice", qty: 2, unit: "cups" },
+            { name: "Urad Dal", qty: 1, unit: "cup" },
+            { name: "Salt", qty: "1", unit: "tsp" },
+          ],
+        },
+      ],
+      steps: [
+        "Soak rice and urad dal separately for 4 hours",
+        "Grind to smooth batter, let ferment overnight",
+        "Pour into oiled idli molds and steam for 10 minutes",
+        "Serve hot with sambar and chutney",
+      ],
+      tips: ["Fermentation is key for fluffy idlis", "Steam in water bath for best results"],
+    },
+    "Masala Dosa": {
+      ingredients: [
+        {
+          section: "For Dosa",
+          ingredients: [
+            { name: "Rice", qty: 2, unit: "cups" },
+            { name: "Urad Dal", qty: 1, unit: "cup" },
+            { name: "Salt", qty: "1", unit: "tsp" },
+          ],
+        },
+      ],
+      steps: [
+        "Prepare dosa batter (rice + urad dal fermented)",
+        "Heat griddle until very hot",
+        "Pour batter in circular motion and spread thin",
+        "Cook until crispy, add potato filling",
+        "Fold and serve hot with sambar and chutney",
+      ],
+      tips: ["Consistency of batter should be like buttermilk", "Use ghee for better taste"],
+    },
+    "Vegetable Poha": {
+      ingredients: [
+        {
+          section: "Main",
+          ingredients: [
+            { name: "Flattened Rice (Poha)", qty: 2, unit: "cups" },
+            { name: "Peas", qty: "0.5", unit: "cup" },
+            { name: "Peanuts", qty: "0.25", unit: "cup" },
+            { name: "Onion", qty: 1, unit: "medium" },
+            { name: "Turmeric", qty: "0.5", unit: "tsp" },
+          ],
+        },
+      ],
+      steps: [
+        "Heat oil in pan, add mustard seeds",
+        "Add onions, peas, and peanuts",
+        "Soak poha lightly in water for 2 minutes",
+        "Add poha and turmeric to the pan",
+        "Mix well and cook for 2-3 minutes",
+        "Garnish with cilantro and serve",
+      ],
+      tips: ["Don't soak poha for too long", "Add lime juice for tanginess"],
+    },
+    "Dal with Steamed Rice": {
+      ingredients: [
+        {
+          section: "Dal",
+          ingredients: [
+            { name: "Moong Dal", qty: 1, unit: "cup" },
+            { name: "Turmeric", qty: "0.5", unit: "tsp" },
+            { name: "Salt", qty: "1", unit: "tsp" },
+            { name: "Water", qty: 3, unit: "cups" },
+          ],
+        },
+      ],
+      steps: [
+        "Wash and pressure cook dal with water and turmeric for 2 whistles",
+        "Heat ghee, add mustard seeds and curry leaves",
+        "Pour tadka on the cooked dal",
+        "Serve hot with steamed rice",
+      ],
+      tips: ["Add jaggery or palm sugar for slight sweetness", "Consistency should be thick but pourable"],
+    },
+  }
+
+  return recipeMap[mealName] || {
+    ingredients: [
+      {
+        section: "Main Ingredients",
+        ingredients: [
+          { name: "Main ingredient", qty: 1, unit: "serving" },
+        ],
+      },
+    ],
+    steps: [
+      "Prepare all ingredients",
+      "Cook as per your preference",
+      "Serve hot and enjoy",
+    ],
+    tips: ["Enjoy with fresh accompaniments"],
+  }
+}
+
 export function generateMealSuggestions(
   formData: FormData,
   mealType: "breakfast" | "lunch" | "dinner" | "snack" | "dessert" = "breakfast",
@@ -975,30 +1079,33 @@ export function generateMealSuggestions(
       ? pickUnique(filteredMeals, Math.min(count, filteredMeals.length))
       : pickUnique(mealsPool, Math.min(count, mealsPool.length))
 
-  return selectedMeals.map((meal, i) => ({
-    id: `recipe-${Date.now()}-${i}`,
-    name: meal.name,
-    image: meal.image,
-    mealType: mealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
-    servings: 1,
-    prepTime: 20,
-    cookTime: 20,
-    note: meal.description,
-    benefits: Array.isArray(meal.supports) ? meal.supports : Object.keys(meal.supports),
-    tags: meal.tags,
-    ingredients: [],
-    steps: [],
-    tips: [],
-    nutrition: {
-      calories: meal.nutrition.calories || 280,
-      protein: meal.nutrition.protein_g || 0,
-      calcium: meal.nutrition.calcium_mg || 0,
-      iron: meal.nutrition.iron_mg || 0,
-      magnesium: meal.nutrition.magnesium_mg || 0,
-      potassium: meal.nutrition.potassium_mg || 0,
-      fiber: meal.nutrition.fiber || 0,
-    },
-  }))
+  return selectedMeals.map((meal, i) => {
+    const recipeData = getSampleRecipeData(meal.name)
+    return {
+      id: `recipe-${Date.now()}-${i}`,
+      name: meal.name,
+      image: meal.image,
+      mealType: mealType as "breakfast" | "lunch" | "dinner" | "snack" | "dessert",
+      servings: 1,
+      prepTime: 15,
+      cookTime: 20,
+      note: meal.description,
+      benefits: Array.isArray(meal.supports) ? meal.supports : Object.keys(meal.supports),
+      tags: meal.tags,
+      ingredients: recipeData.ingredients,
+      steps: recipeData.steps,
+      tips: recipeData.tips,
+      nutrition: {
+        calories: meal.nutrition.calories || 280,
+        protein: meal.nutrition.protein_g || 0,
+        calcium: meal.nutrition.calcium_mg || 0,
+        iron: meal.nutrition.iron_mg || 0,
+        magnesium: meal.nutrition.magnesium_mg || 0,
+        potassium: meal.nutrition.potassium_mg || 0,
+        fiber: meal.nutrition.fiber || 0,
+      },
+    }
+  })
 }
 
 // Keep legacy export for backwards compatibility if needed
