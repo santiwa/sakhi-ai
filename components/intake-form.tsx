@@ -142,17 +142,24 @@ function MultiSelectDropdown({
                 className="inline-flex items-center gap-1 rounded-full bg-lavender-accent px-2.5 py-0.5 text-xs font-medium text-lavender-deep"
               >
                 {item}
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   onClick={(e) => {
                     e.stopPropagation()
                     removeOption(item)
                   }}
-                  className="ml-0.5 rounded-full p-0.5 hover:bg-lavender/30"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.stopPropagation()
+                      removeOption(item)
+                    }
+                  }}
+                  className="ml-0.5 rounded-full p-0.5 hover:bg-lavender/30 cursor-pointer"
                   aria-label={`Remove ${item}`}
                 >
                   <X className="h-3 w-3" />
-                </button>
+                </div>
               </span>
             ))
           )}
