@@ -990,6 +990,29 @@ export function generateMealSuggestions(
   }
 
   return selectedMeals.map((meal, i) => {
+    // Transform string ingredients into IngredientsBySection format
+    const parsedIngredients: IngredientsBySection[] = [
+      {
+        section: "Ingredients",
+        ingredients: meal.ingredients.map((ing) => {
+          // Parse ingredient string like "Rice 2 cups" into parts
+          const match = ing.match(/^(.+?)\s+([\d.]+)\s+(.+)$/)
+          if (match) {
+            return {
+              name: match[1],
+              qty: parseFloat(match[2]),
+              unit: match[3],
+            }
+          }
+          return {
+            name: ing,
+            qty: 1,
+            unit: "serving",
+          }
+        }),
+      },
+    ]
+
     return {
       id: `recipe-${Date.now()}-${i}`,
       name: meal.name,
@@ -1001,7 +1024,7 @@ export function generateMealSuggestions(
       note: meal.description,
       benefits: Array.isArray(meal.supports) ? meal.supports : Object.keys(meal.supports),
       tags: meal.tags,
-      ingredients: meal.ingredients,
+      ingredients: parsedIngredients,
       steps: meal.steps,
       tips: [],
       nutrition: {
