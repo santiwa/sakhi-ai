@@ -21,26 +21,29 @@ const VEG_IMAGE_MAP: Record<string, string> = {
 
 // Non-veg meal image map - explicit mapping to canonical meal names
 const NON_VEG_IMAGE_MAP: Record<string, string> = {
-  "Masala Omelette with 1 Roti": "/meals/nonveg/masala-omelette-with-roti.jpg",
-  "Egg Curry with Dosa": "/meals/nonveg/egg-curry-with-dosa.jpg",
-  "Chicken Tikka with Roti": "/meals/nonveg/grilled-chicken-with-roti.jpg",
-  "Fish Biryani": "/meals/nonveg/fish-biryani.jpg",
-  "Egg Bhurji with Roti": "/meals/nonveg/egg-bhurji-with-roti.jpg",
+  "Masala Omelette with 1 Roti": "/meals/nonveg/masala-omelette.jpg",
+  "Egg Curry with Dosa": "/meals/nonveg/egg-curry.jpg",
+  "Chicken Tikka with Roti": "/meals/nonveg/grilled-chicken.jpg",
+  "Fish Biryani": "/meals/nonveg/fish-fry.jpg",
+  "Egg Bhurji with Roti": "/meals/nonveg/egg-bhurji.jpg",
   "Chicken Vegetable Daliya": "/meals/nonveg/chicken-daliya.jpg",
-  "Grilled Fish with Red Rice": "/meals/nonveg/grilled-fish-with-red-rice.jpg",
-  "Chicken Millet Khichdi": "/meals/nonveg/chicken-millet-khichdi.jpg",
-  "Egg Curry with 1 Roti": "/meals/nonveg/egg-curry-with-roti.jpg",
+  "Grilled Fish with Red Rice": "/meals/nonveg/grilled-fish.jpg",
+  "Chicken Millet Khichdi": "/meals/nonveg/chicken-khichdi.jpg",
+  "Egg Curry with 1 Roti": "/meals/nonveg/egg-curry.jpg",
   "Chicken Soup": "/meals/nonveg/chicken-soup.jpg",
   "Fish Curry with Red Rice": "/meals/nonveg/fish-curry.jpg",
-  "Chicken Biryani": "/meals/nonveg/chicken-biryani.jpg",
-  "Chicken Fried Rice": "/meals/nonveg/chicken-fried-rice.jpg",
-  "Egg Fried Rice": "/meals/nonveg/egg-fried-rice.jpg"
+  "Chicken Biryani": "/meals/nonveg/chicken-stir-fry.jpg",
+  "Chicken Fried Rice": "/meals/nonveg/chicken-stir-fry.jpg",
+  "Egg Fried Rice": "/meals/nonveg/boiled-eggs.jpg"
 }
+
+// Fallback image for non-veg meals if specific image not found
+const NON_VEG_FALLBACK_IMAGE = "/meals/nonveg/fallback-nonveg-meals.jpg"
 
 // Helper to resolve meal image based on diet type - EXPORTED for use in components
 export function getMealImage(meal: Meal): string {
   if (meal.diet === "non-veg") {
-    return NON_VEG_IMAGE_MAP[meal.name] || meal.image || "/placeholder-meal.jpg"
+    return NON_VEG_IMAGE_MAP[meal.name] || NON_VEG_FALLBACK_IMAGE
   }
   // For veg meals, use the veg image map
   return VEG_IMAGE_MAP[meal.name] || meal.image || "/placeholder-meal.jpg"
