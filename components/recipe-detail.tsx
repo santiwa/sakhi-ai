@@ -7,12 +7,14 @@ import { ChevronDown, ShoppingCart, Utensils } from "lucide-react"
 import { OnboardingHeader } from "@/components/onboarding-header"
 import { toast } from "sonner"
 import { getMealImage } from "@/lib/meal-data"
-import type { Recipe, CartItem } from "@/lib/meal-data"
+import { getPersonalizedServing, generateMealExplanation, loadUserProfile } from "@/lib/personalization"
+import type { Recipe, CartItem, FormData } from "@/lib/meal-data"
 
 interface RecipeDetailProps {
   recipe: Recipe
   mealType: string
   dessert?: Recipe | null
+  formData?: FormData
   onBack: () => void
   onAddToCart?: (items: CartItem[]) => void
 }
@@ -21,6 +23,7 @@ export function RecipeDetail({
   recipe,
   mealType,
   dessert,
+  formData: propFormData,
   onBack,
   onAddToCart,
 }: RecipeDetailProps) {
@@ -30,6 +33,10 @@ export function RecipeDetail({
   const [measurementUnit, setMeasurementUnit] = useState<"grams" | "cups">(
     "grams"
   )
+
+  // Load user profile from prop or localStorage
+  const userProfile = propFormData || loadUserProfile()
+  const formData: FormData | null = userProfile
 
   const scaledIngredients = useMemo(() => {
     return recipe.ingredients.map((section) => ({
@@ -119,6 +126,25 @@ export function RecipeDetail({
               <span className="text-muted-foreground">min cook</span>
             </div>
           </div>
+
+          {/* Personalized Serving (if formData available) */}
+          {formData && (
+            <div className="mb-6 p-4 bg-lavender-accent/15 rounded-xl border border-lavender/20">
+              <p className="text-sm text-muted-foreground">
+                <span className="font-semibold text-foreground">Recommended serving for you:</span> {getPersonalizedServing(recipe, formData)}
+              </p>
+            </div>
+          )}
+
+          {/* Why This Meal Suits You */}
+          {formData && (
+            <div className="mb-6 p-4 bg-pink-50/30 rounded-xl border border-pink-200/30">
+              <p className="text-xs font-semibold text-pink-900/60 uppercase tracking-wide mb-2">Why this meal suits you</p>
+              <p className="text-sm text-foreground">
+                {generateMealExplanation(recipe, formData)}
+              </p>
+            </div>
+          )}
 
           {/* Benefits */}
           <div className="flex flex-wrap gap-2">

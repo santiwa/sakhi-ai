@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { OnboardingHeader } from "@/components/onboarding-header"
 import { Clock, UtensilsCrossed, Moon, Leaf } from "lucide-react"
 import { generateMealSuggestions, resetRegenerationState, getMealImage } from "@/lib/meal-data"
+import { getPersonalizedServing, generateMealExplanation } from "@/lib/personalization"
 import type { FormData, Recipe } from "@/lib/meal-data"
 
 interface MealTypeSelectorProps {
@@ -184,6 +185,11 @@ export function MealTypeSelector({
                           </div>
                           <div className="text-muted-foreground">calcium</div>
                         </div>
+                      </div>
+
+                      {/* Personalized Serving Size */}
+                      <div className="mt-2 text-xs text-muted-foreground">
+                        Serving: {getPersonalizedServing(meal, formData)}
                       </div>
 
                       {/* Tags - Original + Hormone Benefit + Condition Fit */}

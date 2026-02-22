@@ -7,6 +7,7 @@ import { MealTypeSelector } from "@/components/meal-type-selector"
 import { RecipeDetail } from "@/components/recipe-detail"
 import { ShoppingCart } from "@/components/shopping-cart"
 import { DessertModal } from "@/components/dessert-modal"
+import { saveUserProfile, loadUserProfile } from "@/lib/personalization"
 import type { FormData, Recipe, CartItem } from "@/lib/meal-data"
 
 type Screen =
@@ -31,6 +32,8 @@ export default function Home() {
 
   const handleSubmitFormData = (data: FormData) => {
     setFormData(data)
+    // Save user profile to localStorage
+    saveUserProfile(data)
     setCurrentScreen("meal-type-selector")
   }
 
@@ -100,6 +103,7 @@ export default function Home() {
           recipe={selectedRecipe}
           mealType={selectedMealType || "meal"}
           dessert={selectedDessert}
+          formData={formData || undefined}
           onBack={() => setCurrentScreen("meal-type-selector")}
           onAddToCart={handleAddToCart}
         />
