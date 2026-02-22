@@ -301,15 +301,6 @@ export function RecipeDetail({
                   Buy on Zepto
                 </a>
               </div>
-
-              {/* Add to Cart Button */}
-              <Button
-                onClick={handleAddToCart}
-                className="mt-4 w-full gap-2 rounded-xl bg-lavender-deep py-5 font-bold text-card hover:bg-lavender-deep/90"
-              >
-                <ShoppingCart className="h-4 w-4" />
-                Add {servings} serving(s) to cart
-              </Button>
             </div>
           )}
         </div>
