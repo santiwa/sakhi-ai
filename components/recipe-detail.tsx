@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { ChevronDown, ShoppingCart, Utensils } from "lucide-react"
@@ -8,6 +8,7 @@ import { OnboardingHeader } from "@/components/onboarding-header"
 import { toast } from "sonner"
 import { getMealImage } from "@/lib/meal-data"
 import { getPersonalizedServing, generateMealExplanation, loadUserProfile } from "@/lib/personalization"
+import { useAnalytics } from "@/lib/use-analytics"
 import type { Recipe, CartItem, FormData } from "@/lib/meal-data"
 
 interface RecipeDetailProps {
@@ -33,6 +34,21 @@ export function RecipeDetail({
   const [measurementUnit, setMeasurementUnit] = useState<"grams" | "cups">(
     "grams"
   )
+  const { trackEvent } = useAnalytics()
+  const [analyticsTracked, setAnalyticsTracked] = useState(false)
+
+  // Track meal_detail_viewed on component mount (once)
+  useEffect(() => {
+    if (!analyticsTracked) {
+      trackEvent("meal_detail_viewed", {
+        meal_name: recipe.name,
+        meal_time: mealType,
+        diet_pref: formData?.dietPreference || "unknown",
+        condition: formData?.healthConditions[0] || "none",
+      })
+      setAnalyticsTracked(true)
+    }
+  }, [analyticsTracked, trackEvent, recipe.name, mealType, formData])
 
   // Load user profile from prop or localStorage
   const userProfile = propFormData || loadUserProfile()
@@ -63,6 +79,13 @@ export function RecipeDetail({
       servings,
       section: ing.section,
     }))
+
+    // Track order_clicked event
+    trackEvent("order_clicked", {
+      meal_name: recipe.name,
+      meal_time: mealType,
+      condition: formData?.healthConditions[0] || "none",
+    })
 
     if (onAddToCart) {
       onAddToCart(cartItems)
@@ -415,6 +438,9 @@ export function RecipeDetail({
             href="https://docs.google.com/forms/d/e/1FAIpQLSdME2B4muX2oLyVQv3FzaCuge1InpoGypOT6Eveal4rED94TQ/viewform?usp=publish-editor"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              trackEvent("waitlist_joined", {})
+            }}
             className="block w-full py-3 px-4 bg-pink-400 hover:bg-pink-500 text-white font-semibold rounded-xl text-center transition-colors mb-2"
           >
             Join Sakhi Early Access

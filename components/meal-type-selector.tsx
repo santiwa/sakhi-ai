@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { OnboardingHeader } from "@/components/onboarding-header"
 import { Clock, UtensilsCrossed, Moon, Leaf } from "lucide-react"
 import { generateMealSuggestions, resetRegenerationState, getMealImage } from "@/lib/meal-data"
 import { getPersonalizedServing, generateMealExplanation, getPersonalizedTags } from "@/lib/personalization"
+import { useAnalytics } from "@/lib/use-analytics"
 import type { FormData, Recipe } from "@/lib/meal-data"
 
 interface MealTypeSelectorProps {
@@ -52,6 +53,20 @@ export function MealTypeSelector({
   const [isLoading, setIsLoading] = useState(false)
   const [regenerationCount, setRegenerationCount] = useState(0)
   const MAX_REGENERATIONS = 3
+  const { trackEvent } = useAnalytics()
+  const [analyticsTracked, setAnalyticsTracked] = useState(false)
+
+  // Track meal_suggestions_viewed on component mount (once)
+  useEffect(() => {
+    if (!analyticsTracked && selectedMealType) {
+      trackEvent("meal_suggestions_viewed", {
+        meal_time: selectedMealType,
+        diet_pref: formData.dietPreference,
+        condition: formData.healthConditions[0] || "none",
+      })
+      setAnalyticsTracked(true)
+    }
+  }, [selectedMealType, analyticsTracked, trackEvent, formData])
 
   const handleSelectMealType = async (mealType: string) => {
     setSelectedMealType(mealType)

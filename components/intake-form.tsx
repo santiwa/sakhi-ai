@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { ChevronDown, X, Loader } from "lucide-react"
 import { OnboardingHeader } from "@/components/onboarding-header"
+import { useAnalytics } from "@/lib/use-analytics"
 import type { FormData } from "@/lib/meal-data"
 
 interface IntakeFormProps {
@@ -326,6 +327,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
   const [foodAllergies, setFoodAllergies] = useState<string[]>([])
   const [errors, setErrors] = useState<ValidationErrors>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const { trackEvent } = useAnalytics()
 
   const bioStageOptions = lifeRole ? BIO_STAGES_MAP[lifeRole] || [] : []
 
@@ -375,6 +377,25 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
     setIsSubmitting(true)
     try {
       await new Promise((resolve) => setTimeout(resolve, 600))
+      
+      // Calculate BMI tier for analytics
+      const heightInMeters = parseInt(height) / 100
+      const bmi = parseInt(weight) / (heightInMeters * heightInMeters)
+      let bmi_bucket = "normal"
+      if (bmi < 18.5) bmi_bucket = "underweight"
+      else if (bmi < 25) bmi_bucket = "normal"
+      else if (bmi < 30) bmi_bucket = "overweight"
+      else bmi_bucket = "obese"
+      
+      // Track intake_completed event
+      trackEvent("intake_completed", {
+        diet_pref: dietPreference,
+        condition: healthConditions[0] || "none",
+        goal: nutritionGoals[0] || "none",
+        stage: biologicalStage,
+        bmi_bucket,
+      })
+      
       onSubmit({
         age: parseInt(age),
         height: parseInt(height),
