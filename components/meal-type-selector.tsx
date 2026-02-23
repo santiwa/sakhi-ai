@@ -59,13 +59,8 @@ export function MealTypeSelector({
   // Track meal_suggestions_viewed when meal type is selected
   useEffect(() => {
     if (!analyticsTracked && selectedMealType && !isLoading) {
-      console.log("[v0] meal_suggestions_viewed event firing", {
-        meal_time: selectedMealType,
-        diet_pref: formData?.dietPreference || null,
-        condition: formData?.healthConditions?.[0] || null,
-      })
       trackEvent("meal_suggestions_viewed", {
-        meal_time: selectedMealType,
+        meal_time: selectedMealType || null,
         diet_pref: formData?.dietPreference || null,
         condition: formData?.healthConditions?.[0] || null,
       })
@@ -74,6 +69,11 @@ export function MealTypeSelector({
   }, [selectedMealType, isLoading, analyticsTracked, trackEvent, formData])
 
   const handleSelectMealType = async (mealType: string) => {
+    // Track meal_time_selected when meal type is clicked
+    trackEvent("meal_time_selected", {
+      meal_time: mealType || null,
+    })
+
     setSelectedMealType(mealType)
     setIsLoading(true)
     setRegenerationCount(0)
@@ -93,17 +93,9 @@ export function MealTypeSelector({
 
   const handleMealClick = (meal: Recipe, mealType: string) => {
     // Track meal_detail_viewed BEFORE navigation
-    console.log("[v0] meal_detail_viewed event firing", {
-      meal_name: meal?.name || null,
-      meal_time: mealType || null,
-      diet_pref: formData?.dietPreference || null,
-      condition: formData?.healthConditions?.[0] || null,
-    })
     trackEvent("meal_detail_viewed", {
       meal_name: meal?.name || null,
       meal_time: mealType || null,
-      diet_pref: formData?.dietPreference || null,
-      condition: formData?.healthConditions?.[0] || null,
     })
     
     // Then navigate
@@ -112,6 +104,11 @@ export function MealTypeSelector({
 
   const handleRegenerateMeals = async () => {
     if (regenerationCount >= MAX_REGENERATIONS || !selectedMealType) return
+
+    // Track meal_regenerated event
+    trackEvent("meal_regenerated", {
+      meal_time: selectedMealType || null,
+    })
 
     setIsLoading(true)
     await new Promise((resolve) => setTimeout(resolve, 600))

@@ -35,30 +35,10 @@ export function RecipeDetail({
     "grams"
   )
   const { trackEvent } = useAnalytics()
-  const [analyticsTracked, setAnalyticsTracked] = useState(false)
 
   // Load user profile from prop or localStorage
   const userProfile = propFormData || loadUserProfile()
   const formData: FormData | null = userProfile
-
-  // Track meal_detail_viewed on component mount (once per recipe)
-  useEffect(() => {
-    if (!analyticsTracked) {
-      console.log("[v0] meal_detail_viewed event firing from recipe-detail", {
-        meal_name: recipe?.name || null,
-        meal_time: mealType || null,
-        diet_pref: formData?.dietPreference || null,
-        condition: formData?.healthConditions?.[0] || null,
-      })
-      trackEvent("meal_detail_viewed", {
-        meal_name: recipe?.name || null,
-        meal_time: mealType || null,
-        diet_pref: formData?.dietPreference || null,
-        condition: formData?.healthConditions?.[0] || null,
-      })
-      setAnalyticsTracked(true)
-    }
-  }, [analyticsTracked, trackEvent, recipe?.name, mealType, formData])
 
   const scaledIngredients = useMemo(() => {
     return recipe.ingredients.map((section) => ({
@@ -79,15 +59,9 @@ export function RecipeDetail({
 
   const handleAddToCart = () => {
     // Track order_clicked BEFORE cart operation
-    console.log("[v0] order_clicked event firing", {
-      meal_name: recipe?.name || null,
-      meal_time: mealType || null,
-      condition: formData?.healthConditions?.[0] || null,
-    })
     trackEvent("order_clicked", {
       meal_name: recipe?.name || null,
       meal_time: mealType || null,
-      condition: formData?.healthConditions?.[0] || null,
     })
 
     const cartItems: CartItem[] = allIngredientsFlat.map((ing) => ({
@@ -450,7 +424,6 @@ export function RecipeDetail({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
-              console.log("[v0] waitlist_joined event firing")
               trackEvent("waitlist_joined", {})
             }}
             className="block w-full py-3 px-4 bg-pink-400 hover:bg-pink-500 text-white font-semibold rounded-xl text-center transition-colors mb-2"

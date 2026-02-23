@@ -329,6 +329,31 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { trackEvent } = useAnalytics()
 
+  const handleHealthConditionChange = (values: string[]) => {
+    setHealthConditions(values)
+    if (values.length > 0 && !values.includes("None")) {
+      trackEvent("condition_selected", {
+        condition: values[values.length - 1] || null,
+      })
+    }
+  }
+
+  const handleDietPreferenceChange = (value: string) => {
+    setDietPreference(value)
+    trackEvent("diet_pref_selected", {
+      diet_pref: value || null,
+    })
+  }
+
+  const handleNutritionGoalsChange = (values: string[]) => {
+    setNutritionGoals(values)
+    if (values.length > 0) {
+      trackEvent("goal_selected", {
+        goal: values[values.length - 1] || null,
+      })
+    }
+  }
+
   const bioStageOptions = lifeRole ? BIO_STAGES_MAP[lifeRole] || [] : []
 
   const handleLifeRoleChange = (value: string) => {
@@ -388,13 +413,6 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
       else bmi_bucket = "obese"
       
       // Track intake_completed event BEFORE navigation
-      console.log("[v0] intake_completed event firing", {
-        diet_pref: dietPreference,
-        condition: healthConditions[0] || null,
-        goal: nutritionGoals[0] || null,
-        stage: biologicalStage,
-        bmi_bucket,
-      })
       trackEvent("intake_completed", {
         diet_pref: dietPreference || null,
         condition: healthConditions[0] || null,
@@ -535,13 +553,13 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
               <h3 className="mb-5 text-sm font-bold uppercase tracking-wider text-lavender-deep">
                 Health Goals
               </h3>
-              <MultiSelectDropdown
-                label="What are you looking to achieve?"
-                options={NUTRITION_GOALS}
-                selected={nutritionGoals}
-                onChange={setNutritionGoals}
-                error={errors.nutritionGoals}
-              />
+          <MultiSelectDropdown
+            label="Which nutrition goals resonate with you? (Select up to 3)"
+            options={NUTRITION_GOALS}
+            selected={nutritionGoals}
+            onChange={handleNutritionGoalsChange}
+            error={errors.nutritionGoals}
+          />
             </section>
 
             {/* SECTION C - Health Conditions */}
@@ -549,13 +567,13 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
               <h3 className="mb-5 text-sm font-bold uppercase tracking-wider text-lavender-deep">
                 Health Conditions
               </h3>
-              <MultiSelectDropdown
-                label="Select any conditions that apply"
-                options={HEALTH_CONDITIONS}
-                selected={healthConditions}
-                onChange={setHealthConditions}
-                error={errors.healthConditions}
-              />
+          <MultiSelectDropdown
+            label="Any health conditions? (Select all that apply)"
+            options={HEALTH_CONDITIONS}
+            selected={healthConditions}
+            onChange={handleHealthConditionChange}
+            error={errors.healthConditions}
+          />
             </section>
 
             {/* SECTION D - Biological Stage */}
@@ -598,7 +616,7 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
                 </Label>
                 <RadioGroup
                   value={dietPreference}
-                  onValueChange={setDietPreference}
+                  onValueChange={handleDietPreferenceChange}
                   className="flex gap-3"
                 >
                   {["Vegetarian", "Non-vegetarian"].map((option) => (
