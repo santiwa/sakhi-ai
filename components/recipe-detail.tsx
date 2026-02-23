@@ -381,6 +381,51 @@ export function RecipeDetail({
           </div>
         )}
 
+        {/* Waitlist CTA Section */}
+        <div className="mt-10 p-6 bg-gradient-to-br from-pink-50 to-lavender-accent/20 rounded-2xl border border-pink-100">
+          <h2 className="text-lg font-bold text-foreground mb-2">
+            🌸 Continue Your Nutrition Journey with Sakhi
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Get personalized weekly plans, cycle-sync meals, and condition-specific nutrition guidance.
+          </p>
+          
+          {/* Benefits */}
+          <ul className="space-y-2 mb-5 text-sm text-muted-foreground">
+            <li className="flex items-start gap-2">
+              <span className="text-pink-400 mt-0.5">•</span>
+              <span>Weekly adaptive meal plans</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-pink-400 mt-0.5">•</span>
+              <span>Hormone & condition-specific nutrition</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-pink-400 mt-0.5">•</span>
+              <span>Indian diet personalization</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-pink-400 mt-0.5">•</span>
+              <span>Smart grocery & meal ordering</span>
+            </li>
+          </ul>
+
+          {/* CTA Button */}
+          <a
+            href="https://docs.google.com/forms/d/e/1FAIpQLSdME2B4muX2oLyVQv3FzaCuge1InpoGypOT6Eveal4rED94TQ/viewform?usp=publish-editor"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full py-3 px-4 bg-pink-400 hover:bg-pink-500 text-white font-semibold rounded-xl text-center transition-colors mb-2"
+          >
+            Join Sakhi Early Access
+          </a>
+
+          {/* Trust Microcopy */}
+          <p className="text-xs text-center text-muted-foreground">
+            Early users receive priority access to advanced Sakhi features.
+          </p>
+        </div>
+
         {/* Thank-you Note */}
         <div className="mt-10 pt-8 border-t border-lavender/20 text-center">
           <p className="text-sm text-muted-foreground leading-relaxed">
