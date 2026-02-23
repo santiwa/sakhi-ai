@@ -81,10 +81,12 @@ function getBMITier(height: number, weight: number): "gain" | "maintain" | "cont
   return "maintain"
 }
 
-// Get multipliers based on BMI tier and conditions
+// Get multipliers based on age, BMI tier, and conditions
 function getMultipliers(
+  age: number,
   bmiTier: "gain" | "maintain" | "control",
-  conditions: string[]
+  conditions: string[],
+  activityLevel: string
 ): { carb: number; protein: number } {
   let carb = 1
   let protein = 1
@@ -98,10 +100,27 @@ function getMultipliers(
     protein = 1.1
   }
 
+  // Age adjustment (>50 years reduces carbs slightly)
+  if (age > 50) {
+    carb *= 0.9
+  }
+
+  // Activity level adjustment
+  if (activityLevel === "low" || activityLevel === "sedentary") {
+    carb *= 0.9
+  } else if (activityLevel === "very high" || activityLevel === "intense") {
+    carb *= 1.1
+  }
+
   // Adjust for PCOS and Diabetes
   if (conditions.includes("PCOS") || conditions.includes("Diabetes")) {
-    carb *= 0.9
-    protein *= 1.05
+    carb *= 0.8
+    protein *= 1.2
+  }
+
+  // Adjust for weight loss goal
+  if (conditions.some(c => c.includes("weight") || c.includes("loss"))) {
+    carb *= 0.8
   }
 
   return { carb, protein }
@@ -162,7 +181,7 @@ export function getPersonalizedServing(recipe: Recipe, formData: FormData): stri
   }
 
   const bmiTier = getBMITier(formData.height, formData.weight)
-  const multipliers = getMultipliers(bmiTier, formData.healthConditions)
+  const multipliers = getMultipliers(formData.age, bmiTier, formData.healthConditions, formData.activityLevel || "moderate")
 
   const adjustedPortion: BasePortion = {}
 
@@ -189,37 +208,128 @@ export function getPersonalizedServing(recipe: Recipe, formData: FormData): stri
     adjustedPortion.fishG = basePortion.fishG * multipliers.protein
   }
 
-  // Build serving string
+  // Build serving string with ranges
   const servingParts: string[] = []
 
   // Order: carbs first, then proteins
   if (adjustedPortion.roti) {
-    servingParts.push(`${formatPortion(adjustedPortion.roti, "roti")} roti`)
+    const min = Math.max(0.5, Math.floor(adjustedPortion.roti * 2) / 2)
+    const max = Math.ceil(adjustedPortion.roti * 2) / 2
+    const range = min === max ? `${formatPortion(min, "roti")}` : `${formatPortion(min, "roti")}–${formatPortion(max, "roti")}`
+    servingParts.push(`${range} roti`)
   }
   if (adjustedPortion.riceCup) {
-    servingParts.push(`${formatPortion(adjustedPortion.riceCup, "riceCup")} cup rice`)
+    const min = Math.max(0.25, Math.floor(adjustedPortion.riceCup * 4) / 4)
+    const max = Math.ceil(adjustedPortion.riceCup * 4) / 4
+    const range = min === max ? `${formatPortion(min, "riceCup")}` : `${formatPortion(min, "riceCup")}–${formatPortion(max, "riceCup")}`
+    servingParts.push(`${range} cup rice`)
   }
   if (adjustedPortion.millet) {
-    servingParts.push(`${formatPortion(adjustedPortion.millet, "millet")} cup millet`)
+    const min = Math.max(0.25, Math.floor(adjustedPortion.millet * 4) / 4)
+    const max = Math.ceil(adjustedPortion.millet * 4) / 4
+    const range = min === max ? `${formatPortion(min, "millet")}` : `${formatPortion(min, "millet")}–${formatPortion(max, "millet")}`
+    servingParts.push(`${range} cup millet`)
   }
   if (adjustedPortion.dalCup) {
-    servingParts.push(`${formatPortion(adjustedPortion.dalCup, "dalCup")} cup dal`)
+    const min = Math.max(0.25, Math.floor(adjustedPortion.dalCup * 4) / 4)
+    const max = Math.ceil(adjustedPortion.dalCup * 4) / 4
+    const range = min === max ? `${formatPortion(min, "dalCup")}` : `${formatPortion(min, "dalCup")}–${formatPortion(max, "dalCup")}`
+    servingParts.push(`${range} cup dal`)
   }
   if (adjustedPortion.eggs) {
-    servingParts.push(`${formatPortion(adjustedPortion.eggs, "eggs")} eggs`)
+    const min = Math.floor(adjustedPortion.eggs)
+    const max = Math.ceil(adjustedPortion.eggs)
+    const range = min === max ? `${min}` : `${min}–${max}`
+    servingParts.push(`${range} eggs`)
   }
   if (adjustedPortion.chickenG) {
-    servingParts.push(`${formatPortion(adjustedPortion.chickenG, "chickenG")}`)
+    const min = Math.max(50, Math.floor(adjustedPortion.chickenG / 10) * 10)
+    const max = Math.ceil(adjustedPortion.chickenG / 10) * 10
+    const range = min === max ? `${min}g` : `${min}–${max}g`
+    servingParts.push(range + " chicken")
   }
   if (adjustedPortion.fishG) {
-    servingParts.push(`${formatPortion(adjustedPortion.fishG, "fishG")}`)
+    const min = Math.max(50, Math.floor(adjustedPortion.fishG / 10) * 10)
+    const max = Math.ceil(adjustedPortion.fishG / 10) * 10
+    const range = min === max ? `${min}g` : `${min}–${max}g`
+    servingParts.push(range + " fish")
   }
 
   return servingParts.length > 0 ? servingParts.join(" + ") : "Standard serving"
 }
 
-// Generate meal explanation based on user profile
-export function generateMealExplanation(recipe: Recipe, formData: FormData): string {
+// Map condition tags to normalized UI labels
+const CONDITION_LABEL_MAP: Record<string, string> = {
+  diabetes: "Diabetes",
+  "diabetes": "Diabetes",
+  pcos: "PCOS",
+  "PCOS": "PCOS",
+  arthritis: "Joint health",
+  "arthritis": "Joint health",
+  menopause: "Menopause support",
+  "menopause": "Menopause support",
+  iron: "Iron support",
+  "anemia": "Iron support",
+  thyroid: "Thyroid",
+  weight: "Weight management",
+  "weight loss": "Weight management",
+  digestion: "Digestion support",
+  "ibs": "Digestion support",
+}
+
+// Normalize condition string to map key
+function normalizeCondition(condition: string): string {
+  const lower = condition.toLowerCase().trim()
+  for (const key in CONDITION_LABEL_MAP) {
+    if (lower.includes(key.toLowerCase())) {
+      return key
+    }
+  }
+  return condition
+}
+
+// Get personalized tags for a meal based on user profile
+export function getPersonalizedTags(meal: Meal, formData: FormData): string[] {
+  // Get user's health conditions and goals combined
+  const userConditions = new Set<string>()
+  
+  // Add health conditions
+  formData.healthConditions.forEach(condition => {
+    userConditions.add(normalizeCondition(condition))
+  })
+
+  // Add nutrition goals
+  formData.nutritionGoals.forEach(goal => {
+    userConditions.add(normalizeCondition(goal))
+  })
+
+  // Add menopause if in biological stage
+  if (formData.biologicalStage && formData.biologicalStage.toLowerCase().includes("menopause")) {
+    userConditions.add("menopause")
+  }
+
+  // Get meal's supported conditions (supports field contains tags like "PCOS", "Weight loss", etc.)
+  const mealSupports = Array.isArray(meal.supports) ? meal.supports : Object.keys(meal.supports || {})
+  
+  // Find intersection of user conditions and meal supports
+  const personalizedTags: string[] = []
+  mealSupports.forEach(support => {
+    const normalized = normalizeCondition(support)
+    if (userConditions.has(normalized)) {
+      const label = CONDITION_LABEL_MAP[normalized] || support
+      if (!personalizedTags.includes(label)) {
+        personalizedTags.push(label)
+      }
+    }
+  })
+
+  // If no intersection but meal has general tags, show them
+  if (personalizedTags.length === 0 && meal.tags) {
+    return meal.tags.slice(0, 2) // Limit to 2 tags
+  }
+
+  return personalizedTags.slice(0, 3) // Limit to 3 personalized tags
+}
   const reasons: string[] = []
   const conditions = formData.healthConditions
   const goal = formData.nutritionGoals[0]

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { OnboardingHeader } from "@/components/onboarding-header"
 import { Clock, UtensilsCrossed, Moon, Leaf } from "lucide-react"
 import { generateMealSuggestions, resetRegenerationState, getMealImage } from "@/lib/meal-data"
-import { getPersonalizedServing, generateMealExplanation } from "@/lib/personalization"
+import { getPersonalizedServing, generateMealExplanation, getPersonalizedTags } from "@/lib/personalization"
 import type { FormData, Recipe } from "@/lib/meal-data"
 
 interface MealTypeSelectorProps {
@@ -127,15 +127,6 @@ export function MealTypeSelector({
 
             <div className="flex flex-col gap-4">
               {suggestions.map((meal) => {
-                // Get hormone benefit and condition fit from meal benefits
-                const mealBenefits = Array.isArray(meal.benefits) ? meal.benefits : []
-                const hormoneBenefit = mealBenefits.find(b => 
-                  b.toLowerCase().includes("hormone") || 
-                  b.toLowerCase().includes("pcos") ||
-                  b.toLowerCase().includes("cycle")
-                ) || "Hormone support"
-                const conditionFit = formData.healthConditions[0] || "Health aligned"
-
                 return (
                   <button
                     key={meal.id}
@@ -192,22 +183,16 @@ export function MealTypeSelector({
                         Serving: {getPersonalizedServing(meal, formData)}
                       </div>
 
-                      {/* Tags - Original + Hormone Benefit + Condition Fit */}
+                      {/* Personalized Tags Based on User Conditions */}
                       <div className="mt-2.5 flex flex-wrap gap-1">
-                        {meal.tags.slice(0, 2).map((tag) => (
+                        {getPersonalizedTags(meal, formData).map((tag) => (
                           <span
                             key={tag}
-                            className="inline-block rounded-full bg-lavender-accent/40 px-2 py-0.5 text-[10px] font-medium text-lavender-deep"
+                            className="inline-block rounded-full bg-pink-100/60 px-2 py-0.5 text-[10px] font-medium text-pink-700"
                           >
                             {tag}
                           </span>
                         ))}
-                        <span className="inline-block rounded-full bg-pink-100/60 px-2 py-0.5 text-[10px] font-medium text-pink-700">
-                          {hormoneBenefit}
-                        </span>
-                        <span className="inline-block rounded-full bg-green-100/60 px-2 py-0.5 text-[10px] font-medium text-green-700">
-                          {conditionFit}
-                        </span>
                       </div>
                     </div>
                   </button>

@@ -68,6 +68,7 @@ export interface FormData {
   nutritionGoals: string[]
   dietPreference: string
   foodAllergies: string[]
+  activityLevel?: string
 }
 
 export interface Recipe {
