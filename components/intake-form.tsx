@@ -387,15 +387,23 @@ export function IntakeForm({ onSubmit, onBack }: IntakeFormProps) {
       else if (bmi < 30) bmi_bucket = "overweight"
       else bmi_bucket = "obese"
       
-      // Track intake_completed event
-      trackEvent("intake_completed", {
+      // Track intake_completed event BEFORE navigation
+      console.log("[v0] intake_completed event firing", {
         diet_pref: dietPreference,
-        condition: healthConditions[0] || "none",
-        goal: nutritionGoals[0] || "none",
+        condition: healthConditions[0] || null,
+        goal: nutritionGoals[0] || null,
         stage: biologicalStage,
         bmi_bucket,
       })
+      trackEvent("intake_completed", {
+        diet_pref: dietPreference || null,
+        condition: healthConditions[0] || null,
+        goal: nutritionGoals[0] || null,
+        stage: biologicalStage || null,
+        bmi_bucket,
+      })
       
+      // Then navigate
       onSubmit({
         age: parseInt(age),
         height: parseInt(height),

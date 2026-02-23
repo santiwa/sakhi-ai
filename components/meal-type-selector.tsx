@@ -56,17 +56,22 @@ export function MealTypeSelector({
   const { trackEvent } = useAnalytics()
   const [analyticsTracked, setAnalyticsTracked] = useState(false)
 
-  // Track meal_suggestions_viewed on component mount (once)
+  // Track meal_suggestions_viewed when meal type is selected
   useEffect(() => {
-    if (!analyticsTracked && selectedMealType) {
+    if (!analyticsTracked && selectedMealType && !isLoading) {
+      console.log("[v0] meal_suggestions_viewed event firing", {
+        meal_time: selectedMealType,
+        diet_pref: formData?.dietPreference || null,
+        condition: formData?.healthConditions?.[0] || null,
+      })
       trackEvent("meal_suggestions_viewed", {
         meal_time: selectedMealType,
-        diet_pref: formData.dietPreference,
-        condition: formData.healthConditions[0] || "none",
+        diet_pref: formData?.dietPreference || null,
+        condition: formData?.healthConditions?.[0] || null,
       })
       setAnalyticsTracked(true)
     }
-  }, [selectedMealType, analyticsTracked, trackEvent, formData])
+  }, [selectedMealType, isLoading, analyticsTracked, trackEvent, formData])
 
   const handleSelectMealType = async (mealType: string) => {
     setSelectedMealType(mealType)
@@ -84,6 +89,25 @@ export function MealTypeSelector({
 
     setSuggestions(meals)
     setIsLoading(false)
+  }
+
+  const handleMealClick = (meal: Recipe, mealType: string) => {
+    // Track meal_detail_viewed BEFORE navigation
+    console.log("[v0] meal_detail_viewed event firing", {
+      meal_name: meal?.name || null,
+      meal_time: mealType || null,
+      diet_pref: formData?.dietPreference || null,
+      condition: formData?.healthConditions?.[0] || null,
+    })
+    trackEvent("meal_detail_viewed", {
+      meal_name: meal?.name || null,
+      meal_time: mealType || null,
+      diet_pref: formData?.dietPreference || null,
+      condition: formData?.healthConditions?.[0] || null,
+    })
+    
+    // Then navigate
+    onSelectMeal(meal, mealType)
   }
 
   const handleRegenerateMeals = async () => {
@@ -145,7 +169,7 @@ export function MealTypeSelector({
                 return (
                   <button
                     key={meal.id}
-                    onClick={() => onSelectMeal(meal, selectedMealType)}
+                    onClick={() => handleMealClick(meal, selectedMealType)}
                     className="group flex items-start gap-4 rounded-xl border border-lavender/40 bg-white p-4 text-left transition-all hover:border-lavender hover:shadow-md active:scale-95"
                   >
                     <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl">
