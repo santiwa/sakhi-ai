@@ -21,8 +21,6 @@ export interface Meal {
   ingredients: string[]
   steps: string[]
   diet?: "veg" | "non-veg"
-  serving_unit?: string // "idli" | "dosa" | "roti" | "rice_cup" | "cup" | etc
-  base_portion?: number // base serving size for this unit
 }
 
 export interface MealDatabase {
@@ -61,9 +59,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "PCOS-friendly fermented meal, aids hormonal balance and gut health",
       hormone_benefit: "Supports digestion and nutrient absorption due to fermentation",
       condition_fit: ["PCOS", "Thyroid", "IBS"],
-      diet: "veg",
-      serving_unit: "idli",
-      base_portion: 2
+      diet: "veg"
     },
     {
       id: "dosa_masala",
@@ -93,9 +89,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Gluten-free, aids hormone balance with fermented culture",
       hormone_benefit: "Supports stable blood sugar with complex carbs and probiotics",
       condition_fit: ["PCOS", "Thyroid", "Gluten-sensitive"],
-      diet: "veg",
-      serving_unit: "dosa",
-      base_portion: 1
+      diet: "veg"
     },
     {
       id: "poha_light",
@@ -127,9 +121,38 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Low-glycemic breakfast, quick energy without insulin spike",
       hormone_benefit: "Quick energy without weight gain, supports stable blood sugar",
       condition_fit: ["PCOS", "Diabetes", "Weight management"],
-      diet: "veg",
-      serving_unit: "cup",
-      base_portion: 1
+      diet: "veg"
+    }
+  ],
+  lunch: [
+    {
+      id: "roti_sabzi",
+      name: "Roti with Vegetable Sabzi",
+      image: "/images/roti_sabzi.jpg",
+      description: "Whole wheat bread with spiced vegetable curry",
+      nutrition: { calories: 320, protein_g: 11, carbs_g: 52, fat_g: 8, iron_mg: 2.5, calcium_mg: 40, magnesium_mg: 28, fiber: 5 },
+      tags: ["Whole grain", "Traditional"],
+      supports: ["PCOS", "Digestion"],
+      ingredients: ["Whole wheat flour 2 cups", "Onion 1 large", "Tomato 2 medium", "Bell pepper 1", "Carrot 1 medium", "Green peas 0.5 cup", "Ginger 1 tbsp", "Green chili 2", "Oil 2 tbsp", "Turmeric 0.5 tsp", "Salt to taste"],
+      steps: [
+        "Prepare roti dough: knead flour with water and pinch of salt, rest 20 minutes",
+        "Heat oil, add ginger and chilies, cook 1 minute",
+        "Add onions, sauté until golden 3-4 minutes",
+        "Add tomatoes, cook until soft 2-3 minutes",
+        "Add all vegetables and turmeric, stir well",
+        "Cover and cook on medium heat for 5-7 minutes until vegetables are tender",
+        "Divide roti dough into 6 portions and roll thin circles",
+        "Cook on hot griddle/tawa 1-2 minutes per side until puffed",
+        "Serve hot roti with vegetable sabzi on the side"
+      ],
+      prep_time: "25 min",
+      cook_time: "20 min",
+      serving_size: "3 roti + 1.5 cup sabzi",
+      nutrition_notes: "High in fiber, minerals, sustained energy release",
+      condition_support: "Whole grain sustains blood sugar, fiber aids hormonal balance",
+      hormone_benefit: "Complex carbs stabilize hormones, high fiber supports estrogen metabolism",
+      condition_fit: ["PCOS", "Thyroid", "IBS"],
+      diet: "veg"
     },
     {
       id: "dal_rice",
@@ -158,9 +181,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Iron-rich for anemia, gentle digestion for sensitive stomachs",
       hormone_benefit: "Iron supports oxygen transport and energy, aids menstrual health",
       condition_fit: ["Anemia", "IBS", "Thyroid"],
-      diet: "veg",
-      serving_unit: "rice_cup",
-      base_portion: 0.75
+      diet: "veg"
     },
     {
       id: "pulao_veg",
@@ -193,9 +214,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Well-balanced with vegetables for PCOS, moderate glycemic load",
       hormone_benefit: "Aromatic spices like cinnamon support insulin sensitivity",
       condition_fit: ["PCOS", "Diabetes"],
-      diet: "veg",
-      serving_unit: "rice_cup",
-      base_portion: 1.5
+      diet: "veg"
     }
   ],
   dinner: [
@@ -229,9 +248,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Ayurvedic comfort food for thyroid and digestive health",
       hormone_benefit: "Ghee supports hormone production, millet supports thyroid function",
       condition_fit: ["Thyroid", "IBS", "General recovery"],
-      diet: "veg",
-      serving_unit: "rice_cup",
-      base_portion: 1
+      diet: "veg"
     },
     {
       id: "chilla_moong",
@@ -260,9 +277,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "High protein supports lean muscle, stabilizes blood sugar",
       hormone_benefit: "Protein and fiber stabilize hormones, supports metabolic health",
       condition_fit: ["PCOS", "Diabetes", "Weight management"],
-      diet: "veg",
-      serving_unit: "chilla",
-      base_portion: 2
+      diet: "veg"
     },
     {
       id: "paratha_sabzi",
@@ -296,9 +311,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "High fiber supports PCOS and digestive health",
       hormone_benefit: "Whole grains support sustained energy and hormone balance",
       condition_fit: ["PCOS", "IBS", "Weight management"],
-      diet: "veg",
-      serving_unit: "roti",
-      base_portion: 1
+      diet: "veg"
     }
   ],
   snack: [
@@ -330,9 +343,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Protein-rich snack for PCOS, doesn't spike blood sugar",
       hormone_benefit: "Plant-based protein supports hormone synthesis",
       condition_fit: ["PCOS", "Diabetes", "Weight management"],
-      diet: "veg",
-      serving_unit: "cup",
-      base_portion: 0.25
+      diet: "veg"
     },
     {
       id: "idli_evening",
@@ -362,9 +373,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Light evening snack, aids digestion with fermented culture",
       hormone_benefit: "Fermented foods support gut bacteria and hormone metabolism",
       condition_fit: ["IBS", "Thyroid", "General health"],
-      diet: "veg",
-      serving_unit: "idli",
-      base_portion: 3
+      diet: "veg"
     },
     {
       id: "nuts_trail",
@@ -390,9 +399,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Brain-nourishing fats, supports hormone production",
       hormone_benefit: "Omega-3 and magnesium support hormonal balance and stress resilience",
       condition_fit: ["PCOS", "General wellness", "Brain health"],
-      diet: "veg",
-      serving_unit: "handful",
-      base_portion: 1
+      diet: "veg"
     }
   ],
   desserts: [
@@ -426,9 +433,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Calcium-rich for bone health, light and nourishing",
       hormone_benefit: "Milk calcium supports hormonal function and bone strength",
       condition_fit: ["General wellness", "Bone health"],
-      diet: "veg",
-      serving_unit: "cup",
-      base_portion: 0.5
+      diet: "veg"
     },
     {
       id: "laddu_date",
@@ -459,9 +464,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Natural energy without refined sugar, iron-rich dates support anemia",
       hormone_benefit: "Dates contain tannins that may support hormonal balance",
       condition_fit: ["Anemia", "Energy boost", "General wellness"],
-      diet: "veg",
-      serving_unit: "laddu",
-      base_portion: 1
+      diet: "veg"
     },
     {
       id: "halwa_carrot",
@@ -493,9 +496,7 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Nourishing Ayurvedic dessert supporting overall wellness",
       hormone_benefit: "Ghee supports hormone production, warming spices improve metabolism",
       condition_fit: ["General wellness", "Comfort and nourishment"],
-      diet: "veg",
-      serving_unit: "cup",
-      base_portion: 0.5
+      diet: "veg"
     }
   ]
 }
@@ -527,9 +528,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Prepare roti dough, roll and cook on griddle (3 min per roti)",
       "Serve omelette with warm roti"
     ],
-    diet: "non-veg",
-    serving_unit: "roti",
-    base_portion: 1
+    diet: "non-veg"
   },
   {
     id: "egg_curry_dosa",
@@ -560,9 +559,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Prepare dosa: heat griddle, spread batter thin, cook until golden (3 min per side)",
       "Serve curry with hot dosa"
     ],
-    diet: "non-veg",
-    serving_unit: "dosa",
-    base_portion: 1
+    diet: "non-veg"
   },
   {
     id: "chicken_tikka_roti",
@@ -590,9 +587,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Prepare roti: knead dough, roll thin, cook on griddle 2-3 min per roti",
       "Serve grilled chicken with warm roti"
     ],
-    diet: "non-veg",
-    serving_unit: "roti",
-    base_portion: 1
+    diet: "non-veg"
   },
   {
     id: "fish_biryani",
@@ -624,9 +619,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Cover and cook on medium heat 8-10 min",
       "Garnish with cilantro and serve"
     ],
-    diet: "non-veg",
-    serving_unit: "rice_cup",
-    base_portion: 1.5
+    diet: "non-veg"
   },
   {
     id: "egg_bhurji_roti",
@@ -656,9 +649,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Prepare roti: roll thin dough, cook on griddle 2-3 min per roti",
       "Serve egg bhurji hot with roti"
     ],
-    diet: "non-veg",
-    serving_unit: "roti",
-    base_portion: 1
+    diet: "non-veg"
   },
   {
     id: "chicken_daliya",
@@ -689,9 +680,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Add vegetables, stir well, simmer 2 min",
       "Serve warm and soft"
     ],
-    diet: "non-veg",
-    serving_unit: "cup",
-    base_portion: 1
+    diet: "non-veg"
   },
   {
     id: "grilled_fish_red_rice",
@@ -720,9 +709,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Garnish with fresh herbs and lemon",
       "Serve immediately"
     ],
-    diet: "non-veg",
-    serving_unit: "rice_cup",
-    base_portion: 1.5
+    diet: "non-veg"
   },
   {
     id: "chicken_millet_khichdi",
@@ -755,9 +742,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Add vegetables, stir, simmer 2 min",
       "Serve warm with ghee dollop"
     ],
-    diet: "non-veg",
-    serving_unit: "cup",
-    base_portion: 1
+    diet: "non-veg"
   },
   {
     id: "egg_curry_roti",
@@ -789,9 +774,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Prepare roti: cook on griddle 2-3 min per piece",
       "Serve curry garnished with cilantro and roti"
     ],
-    diet: "non-veg",
-    serving_unit: "roti",
-    base_portion: 1
+    diet: "non-veg"
   },
   {
     id: "chicken_soup",
@@ -856,9 +839,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Cook red rice separately until fluffy (18 min)",
       "Serve fish curry over warm red rice"
     ],
-    diet: "non-veg",
-    serving_unit: "rice_cup",
-    base_portion: 1.5
+    diet: "non-veg"
   },
   {
     id: "chicken_biryani",
@@ -891,9 +872,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Cover and cook on medium heat 12-15 min",
       "Fluff with fork, serve hot"
     ],
-    diet: "non-veg",
-    serving_unit: "rice_cup",
-    base_portion: 1.5
+    diet: "non-veg"
   },
   {
     id: "chicken_fried_rice",
@@ -925,9 +904,7 @@ export const NON_VEG_MEALS: Meal[] = [
       "Toss continuously 3-4 min until heated through",
       "Serve hot"
     ],
-    diet: "non-veg",
-    serving_unit: "cup",
-    base_portion: 1
+    diet: "non-veg"
   },
   {
     id: "egg_fried_rice",
@@ -959,8 +936,6 @@ export const NON_VEG_MEALS: Meal[] = [
       "Cook 2-3 min until heated through",
       "Serve immediately"
     ],
-    diet: "non-veg",
-    serving_unit: "rice_cup",
-    base_portion: 1.5
+    diet: "non-veg"
   }
 ]
