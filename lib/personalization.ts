@@ -330,6 +330,9 @@ export function getPersonalizedTags(meal: Meal, formData: FormData): string[] {
 
   return personalizedTags.slice(0, 3) // Limit to 3 personalized tags
 }
+
+// Generate meal explanation based on user profile
+export function generateMealExplanation(recipe: Recipe, formData: FormData): string {
   const reasons: string[] = []
   const conditions = formData.healthConditions
   const goal = formData.nutritionGoals[0]
