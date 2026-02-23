@@ -172,90 +172,75 @@ function getComponentLabel(key: string): string {
   return labels[key] || key
 }
 
-// Calculate personalized serving size
-export function getPersonalizedServing(recipe: Recipe, formData: FormData): string {
-  const basePortion = DEFAULT_BASE_PORTIONS[recipe.name] || {}
-  
-  if (!basePortion || Object.keys(basePortion).length === 0) {
+// Simplified personalized serving function based on serving_unit and base_portion
+export function getPersonalizedServing(meal: Recipe, formData: FormData): string {
+  // Use meal's serving_unit and base_portion if available
+  if (!meal.serving_unit || meal.base_portion === undefined) {
     return "Standard serving"
   }
 
-  const bmiTier = getBMITier(formData.height, formData.weight)
-  const multipliers = getMultipliers(formData.age, bmiTier, formData.healthConditions, formData.activityLevel || "moderate")
+  let portion = meal.base_portion
 
-  const adjustedPortion: BasePortion = {}
-
-  // Apply multipliers to each component
-  if (basePortion.roti) {
-    adjustedPortion.roti = basePortion.roti * multipliers.carb
-  }
-  if (basePortion.riceCup) {
-    adjustedPortion.riceCup = basePortion.riceCup * multipliers.carb
-  }
-  if (basePortion.millet) {
-    adjustedPortion.millet = basePortion.millet * multipliers.carb
-  }
-  if (basePortion.dalCup) {
-    adjustedPortion.dalCup = basePortion.dalCup * multipliers.protein
-  }
-  if (basePortion.eggs) {
-    adjustedPortion.eggs = basePortion.eggs * multipliers.protein
-  }
-  if (basePortion.chickenG) {
-    adjustedPortion.chickenG = basePortion.chickenG * multipliers.protein
-  }
-  if (basePortion.fishG) {
-    adjustedPortion.fishG = basePortion.fishG * multipliers.protein
+  // Age adjustment: >50 years reduces by 10%
+  if (formData.age >= 50) {
+    portion *= 0.9
   }
 
-  // Build serving string with ranges
-  const servingParts: string[] = []
-
-  // Order: carbs first, then proteins
-  if (adjustedPortion.roti) {
-    const min = Math.max(0.5, Math.floor(adjustedPortion.roti * 2) / 2)
-    const max = Math.ceil(adjustedPortion.roti * 2) / 2
-    const range = min === max ? `${formatPortion(min, "roti")}` : `${formatPortion(min, "roti")}–${formatPortion(max, "roti")}`
-    servingParts.push(`${range} roti`)
-  }
-  if (adjustedPortion.riceCup) {
-    const min = Math.max(0.25, Math.floor(adjustedPortion.riceCup * 4) / 4)
-    const max = Math.ceil(adjustedPortion.riceCup * 4) / 4
-    const range = min === max ? `${formatPortion(min, "riceCup")}` : `${formatPortion(min, "riceCup")}–${formatPortion(max, "riceCup")}`
-    servingParts.push(`${range} cup rice`)
-  }
-  if (adjustedPortion.millet) {
-    const min = Math.max(0.25, Math.floor(adjustedPortion.millet * 4) / 4)
-    const max = Math.ceil(adjustedPortion.millet * 4) / 4
-    const range = min === max ? `${formatPortion(min, "millet")}` : `${formatPortion(min, "millet")}–${formatPortion(max, "millet")}`
-    servingParts.push(`${range} cup millet`)
-  }
-  if (adjustedPortion.dalCup) {
-    const min = Math.max(0.25, Math.floor(adjustedPortion.dalCup * 4) / 4)
-    const max = Math.ceil(adjustedPortion.dalCup * 4) / 4
-    const range = min === max ? `${formatPortion(min, "dalCup")}` : `${formatPortion(min, "dalCup")}–${formatPortion(max, "dalCup")}`
-    servingParts.push(`${range} cup dal`)
-  }
-  if (adjustedPortion.eggs) {
-    const min = Math.floor(adjustedPortion.eggs)
-    const max = Math.ceil(adjustedPortion.eggs)
-    const range = min === max ? `${min}` : `${min}–${max}`
-    servingParts.push(`${range} eggs`)
-  }
-  if (adjustedPortion.chickenG) {
-    const min = Math.max(50, Math.floor(adjustedPortion.chickenG / 10) * 10)
-    const max = Math.ceil(adjustedPortion.chickenG / 10) * 10
-    const range = min === max ? `${min}g` : `${min}–${max}g`
-    servingParts.push(range + " chicken")
-  }
-  if (adjustedPortion.fishG) {
-    const min = Math.max(50, Math.floor(adjustedPortion.fishG / 10) * 10)
-    const max = Math.ceil(adjustedPortion.fishG / 10) * 10
-    const range = min === max ? `${min}g` : `${min}–${max}g`
-    servingParts.push(range + " fish")
+  // Diabetes or PCOS: reduce carbs by 20%
+  if (formData.healthConditions.includes("Diabetes") || formData.healthConditions.includes("PCOS")) {
+    portion *= 0.8
   }
 
-  return servingParts.length > 0 ? servingParts.join(" + ") : "Standard serving"
+  // Low activity: reduce by 10%
+  const activityLevel = formData.activityLevel || "moderate"
+  if (activityLevel === "low" || activityLevel === "sedentary") {
+    portion *= 0.9
+  }
+
+  // Round portions appropriately
+  let displayPortion = portion
+  let displayMin = portion
+  let displayMax = portion
+
+  // For discrete units like idli, dosa, roti: round to nearest 0.5
+  if (meal.serving_unit === "idli" || meal.serving_unit === "dosa" || meal.serving_unit === "roti") {
+    displayMin = Math.max(0.5, Math.floor(portion * 2) / 2)
+    displayMax = Math.ceil(portion * 2) / 2
+  }
+  // For cups/rice_cup: round to nearest 0.25
+  else if (meal.serving_unit === "rice_cup" || meal.serving_unit === "cup") {
+    displayMin = Math.max(0.25, Math.floor(portion * 4) / 4)
+    displayMax = Math.ceil(portion * 4) / 4
+  }
+
+  // Format output based on serving_unit
+  const formatRange = (min: number, max: number, unit: string): string => {
+    if (min === max) {
+      return `${min}${unit}`
+    }
+    return `${min}–${max}${unit}`
+  }
+
+  switch (meal.serving_unit) {
+    case "idli":
+      return `${formatRange(displayMin, displayMax, " idlis")} + ½ cup sambar`
+    case "dosa":
+      return `${formatRange(displayMin, displayMax, " dosas")}`
+    case "roti":
+      return `${formatRange(displayMin, displayMax, " rotis")}`
+    case "rice_cup":
+      return `${formatRange(displayMin, displayMax, " cup rice")} + ½ cup dal`
+    case "cup":
+      return `${formatRange(displayMin, displayMax, " cup")}`
+    case "chilla":
+      return `${formatRange(displayMin, displayMax, " chillas")}`
+    case "laddu":
+      return `${formatRange(displayMin, displayMax, " laddus")}`
+    case "handful":
+      return `${formatRange(displayMin, displayMax, " handful")}`
+    default:
+      return `${displayPortion}${meal.serving_unit}`
+  }
 }
 
 // Map condition tags to normalized UI labels
