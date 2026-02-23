@@ -37,22 +37,22 @@ export function RecipeDetail({
   const { trackEvent } = useAnalytics()
   const [analyticsTracked, setAnalyticsTracked] = useState(false)
 
+  // Load user profile from prop or localStorage
+  const userProfile = propFormData || loadUserProfile()
+  const formData: FormData | null = userProfile
+
   // Track meal_detail_viewed on component mount (once)
   useEffect(() => {
     if (!analyticsTracked) {
       trackEvent("meal_detail_viewed", {
-        meal_name: recipe.name,
-        meal_time: mealType,
-        diet_pref: formData?.dietPreference || "unknown",
-        condition: formData?.healthConditions[0] || "none",
+        meal_name: recipe?.name || null,
+        meal_time: mealType || null,
+        diet_pref: formData?.dietPreference || null,
+        condition: formData?.healthConditions?.[0] || null,
       })
       setAnalyticsTracked(true)
     }
   }, [analyticsTracked, trackEvent, recipe.name, mealType, formData])
-
-  // Load user profile from prop or localStorage
-  const userProfile = propFormData || loadUserProfile()
-  const formData: FormData | null = userProfile
 
   const scaledIngredients = useMemo(() => {
     return recipe.ingredients.map((section) => ({
@@ -80,11 +80,11 @@ export function RecipeDetail({
       section: ing.section,
     }))
 
-    // Track order_clicked event
+    // Track order_clicked event with safe access
     trackEvent("order_clicked", {
-      meal_name: recipe.name,
-      meal_time: mealType,
-      condition: formData?.healthConditions[0] || "none",
+      meal_name: recipe?.name || null,
+      meal_time: mealType || null,
+      condition: formData?.healthConditions?.[0] || null,
     })
 
     if (onAddToCart) {
