@@ -31,6 +31,13 @@ const VEG_IMAGE_MAP: Record<string, string> = {
   "Mixed Vegetable Curry": "/images/mixed_veg_curry.jpg",
   "Lauki Curry": "/images/lauki_curry.jpg",
   "Chana Masala": "/images/chana_masala.jpg",
+  "Fruit Bowl": "/images/fruit-bowl.jpg",
+  "Papaya Bowl": "/images/papaya-bowl.jpg",
+  "Roasted Chana": "/images/roasted-chana.jpg",
+  "Makhana": "/images/makhana.jpg",
+  "Sprouts Salad": "/images/sprouts-salad.jpg",
+  "Boiled Corn": "/images/boiled-corn.jpg",
+  "Vegetable Sticks": "/images/vegetable-sticks.jpg",
 }
 
 // Non-veg meal image map - explicit mapping to canonical meal names
@@ -230,6 +237,140 @@ function ensureCompleteFields(meals: Meal[]): Meal[] {
   }))
 }
 
+// ============== 🍯 SNACK SELECTION LOGIC ==============
+export function getSnackSuggestions(formData: FormData, count: number = 3): Recipe[] {
+  const userDiet = formData.dietPreference || "vegetarian"
+  const userAllergies = formData.foodAllergies || []
+
+  // Get all snacks matching diet preference
+  const baseSnacks = mealDatabase.snack.filter(
+    meal => (meal.diet === "veg" && userDiet !== "non-vegetarian") ||
+            (meal.diet === "non-veg" && userDiet === "non-vegetarian") ||
+            !meal.diet
+  )
+
+  // Filter by allergies
+  const snackCandidates = baseSnacks.filter(meal => !containsAllergen(meal, userAllergies))
+
+  // If we have enough snacks, shuffle and return
+  if (snackCandidates.length >= count) {
+    return convertToRecipes(pickThree(snackCandidates), "snack")
+  }
+
+  // Fallback: include light meals if not enough snacks
+  const lightMeals = [
+    ...mealDatabase.breakfast,
+    ...mealDatabase.lunch,
+    ...mealDatabase.dinner
+  ].filter(
+    meal => meal.lightMeal === true &&
+            ((meal.diet === "veg" && userDiet !== "non-vegetarian") ||
+             (meal.diet === "non-veg" && userDiet === "non-vegetarian") ||
+             !meal.diet) &&
+            !containsAllergen(meal, userAllergies)
+  )
+
+  const combined = [...snackCandidates, ...lightMeals]
+  return convertToRecipes(pickThree(combined), "snack")
+}
+
+// ============== 🥐 BREAKFAST SELECTION WITH DIVERSITY ==============
+export function getBreakfastSuggestions(formData: FormData, count: number = 3): Recipe[] {
+  const userDiet = formData.dietPreference || "vegetarian"
+  const userAllergies = formData.foodAllergies || []
+
+  // Heavy meals to exclude from breakfast
+  const heavyMeals = ["biryani", "fried rice", "curry rice", "khichdi", "pulao", "briyani"]
+
+  // Get all breakfast meals matching diet
+  let breakfastCandidates = mealDatabase.breakfast.filter(
+    meal => (meal.diet === "veg" && userDiet !== "non-vegetarian") ||
+            (meal.diet === "non-veg" && userDiet === "non-vegetarian") ||
+            !meal.diet
+  )
+
+  // Exclude heavy meals
+  breakfastCandidates = breakfastCandidates.filter(
+    meal => !heavyMeals.some(heavy => meal.name.toLowerCase().includes(heavy))
+  )
+
+  // Filter by allergies
+  breakfastCandidates = breakfastCandidates.filter(
+    meal => !containsAllergen(meal, userAllergies)
+  )
+
+  // Avoid recent meals
+  breakfastCandidates = avoidRepeats(breakfastCandidates)
+
+  // If we have enough candidates, return shuffled
+  if (breakfastCandidates.length >= count) {
+    return convertToRecipes(pickThree(breakfastCandidates), "breakfast")
+  }
+
+  // Refill from full pool if needed (excluding heavy meals)
+  const refill = mealDatabase.breakfast.filter(
+    meal => !heavyMeals.some(heavy => meal.name.toLowerCase().includes(heavy)) &&
+            !containsAllergen(meal, userAllergies) &&
+            ((meal.diet === "veg" && userDiet !== "non-vegetarian") ||
+             (meal.diet === "non-veg" && userDiet === "non-vegetarian") ||
+             !meal.diet)
+  )
+
+  const combined = [...breakfastCandidates, ...refill]
+  return convertToRecipes(pickThree(combined), "breakfast")
+}
+
+// ============== 🔍 ALLERGEN DETECTION ==============
+function containsAllergen(meal: Meal, allergies: string[]): boolean {
+  if (!allergies.length) return false
+  
+  const ingredientStr = meal.ingredients.join(" ").toLowerCase()
+  return allergies.some(allergy => ingredientStr.includes(allergy.toLowerCase()))
+}
+
+// ============== 🔄 CONVERT MEAL TO RECIPE ==============
+function convertToRecipes(meals: Meal[], mealType: "breakfast" | "lunch" | "dinner" | "snack" | "dessert"): Recipe[] {
+  return meals.map((meal, i) => {
+    const parsedIngredients: IngredientsBySection[] = [
+      {
+        section: "Ingredients",
+        ingredients: meal.ingredients.map((ing) => {
+          const match = ing.match(/^(.+?)\s+([\d.]+)\s+(.+)$/)
+          if (match) {
+            return { name: match[1], qty: parseFloat(match[2]), unit: match[3] }
+          }
+          return { name: ing, qty: 1, unit: "serving" }
+        }),
+      },
+    ]
+
+    return {
+      id: `recipe-${Date.now()}-${i}`,
+      name: meal.name,
+      image: resolveMealImage(meal),
+      mealType: mealType,
+      servings: 1,
+      prepTime: 15,
+      cookTime: 20,
+      note: meal.description,
+      benefits: Array.isArray(meal.supports) ? meal.supports : Object.keys(meal.supports),
+      tags: meal.tags,
+      ingredients: parsedIngredients,
+      steps: meal.steps,
+      tips: [],
+      nutrition: {
+        calories: meal.nutrition.calories || 280,
+        protein: meal.nutrition.protein_g || 0,
+        calcium: meal.nutrition.calcium_mg || 0,
+        iron: meal.nutrition.iron_mg || 0,
+        magnesium: meal.nutrition.magnesium_mg || 0,
+        potassium: meal.nutrition.potassium_mg || 0,
+        fiber: meal.nutrition.fiber || 0,
+      },
+    }
+  })
+}
+
 // ============== 6️⃣ FINAL GENERATION PIPELINE ==============
 export function generateMealSuggestions(
   formData: FormData,
@@ -255,45 +396,7 @@ export function generateMealSuggestions(
   lastSuggestedMealNames = meals.map(m => m.name)
 
   // Convert Meal to Recipe
-  return meals.map((meal, i) => {
-    const parsedIngredients: IngredientsBySection[] = [
-      {
-        section: "Ingredients",
-        ingredients: meal.ingredients.map((ing) => {
-          const match = ing.match(/^(.+?)\s+([\d.]+)\s+(.+)$/)
-          if (match) {
-            return { name: match[1], qty: parseFloat(match[2]), unit: match[3] }
-          }
-          return { name: ing, qty: 1, unit: "serving" }
-        }),
-      },
-    ]
-
-    return {
-      id: `recipe-${Date.now()}-${i}`,
-      name: meal.name,
-      image: resolveMealImage(meal),
-      mealType: mealType as any,
-      servings: 1,
-      prepTime: 15,
-      cookTime: 20,
-      note: meal.description,
-      benefits: Array.isArray(meal.supports) ? meal.supports : Object.keys(meal.supports),
-      tags: meal.tags,
-      ingredients: parsedIngredients,
-      steps: meal.steps,
-      tips: [],
-      nutrition: {
-        calories: meal.nutrition.calories || 280,
-        protein: meal.nutrition.protein_g || 0,
-        calcium: meal.nutrition.calcium_mg || 0,
-        iron: meal.nutrition.iron_mg || 0,
-        magnesium: meal.nutrition.magnesium_mg || 0,
-        potassium: meal.nutrition.potassium_mg || 0,
-        fiber: meal.nutrition.fiber || 0,
-      },
-    }
-  })
+  return convertToRecipes(meals, mealType as any)
 }
 
 // Helper to reset regeneration counter

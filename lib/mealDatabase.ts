@@ -21,6 +21,8 @@ export interface Meal {
   ingredients: string[]
   steps: string[]
   diet?: "veg" | "non-veg"
+  mealCategory?: "snack"
+  lightMeal?: boolean
 }
 
 export interface MealDatabase {
@@ -121,38 +123,8 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Low-glycemic breakfast, quick energy without insulin spike",
       hormone_benefit: "Quick energy without weight gain, supports stable blood sugar",
       condition_fit: ["PCOS", "Diabetes", "Weight management"],
-      diet: "veg"
-    }
-  ],
-  lunch: [
-    {
-      id: "roti_sabzi",
-      name: "Roti with Vegetable Sabzi",
-      image: "/images/roti_sabzi.jpg",
-      description: "Whole wheat bread with spiced vegetable curry",
-      nutrition: { calories: 320, protein_g: 11, carbs_g: 52, fat_g: 8, iron_mg: 2.5, calcium_mg: 40, magnesium_mg: 28, fiber: 5 },
-      tags: ["Whole grain", "Traditional"],
-      supports: ["PCOS", "Digestion"],
-      ingredients: ["Whole wheat flour 2 cups", "Onion 1 large", "Tomato 2 medium", "Bell pepper 1", "Carrot 1 medium", "Green peas 0.5 cup", "Ginger 1 tbsp", "Green chili 2", "Oil 2 tbsp", "Turmeric 0.5 tsp", "Salt to taste"],
-      steps: [
-        "Prepare roti dough: knead flour with water and pinch of salt, rest 20 minutes",
-        "Heat oil, add ginger and chilies, cook 1 minute",
-        "Add onions, sauté until golden 3-4 minutes",
-        "Add tomatoes, cook until soft 2-3 minutes",
-        "Add all vegetables and turmeric, stir well",
-        "Cover and cook on medium heat for 5-7 minutes until vegetables are tender",
-        "Divide roti dough into 6 portions and roll thin circles",
-        "Cook on hot griddle/tawa 1-2 minutes per side until puffed",
-        "Serve hot roti with vegetable sabzi on the side"
-      ],
-      prep_time: "25 min",
-      cook_time: "20 min",
-      serving_size: "3 roti + 1.5 cup sabzi",
-      nutrition_notes: "High in fiber, minerals, sustained energy release",
-      condition_support: "Whole grain sustains blood sugar, fiber aids hormonal balance",
-      hormone_benefit: "Complex carbs stabilize hormones, high fiber supports estrogen metabolism",
-      condition_fit: ["PCOS", "Thyroid", "IBS"],
-      diet: "veg"
+      diet: "veg",
+      mealCategory: "snack"
     },
     {
       id: "dal_rice",
@@ -569,7 +541,8 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Light evening snack, aids digestion with fermented culture",
       hormone_benefit: "Fermented foods support gut bacteria and hormone metabolism",
       condition_fit: ["IBS", "Thyroid", "General health"],
-      diet: "veg"
+      diet: "veg",
+      mealCategory: "snack"
     },
     {
       id: "nuts_trail",
@@ -595,7 +568,119 @@ export const mealDatabase: MealDatabase = {
       condition_support: "Brain-nourishing fats, supports hormone production",
       hormone_benefit: "Omega-3 and magnesium support hormonal balance and stress resilience",
       condition_fit: ["PCOS", "General wellness", "Brain health"],
-      diet: "veg"
+      diet: "veg",
+      mealCategory: "snack"
+    },
+    {
+      id: "fruit_bowl",
+      name: "Fruit Bowl",
+      image: "/images/fruit-bowl.jpg",
+      description: "Mixed fresh seasonal fruits",
+      nutrition: { calories: 100, protein_g: 1, carbs_g: 24, fat_g: 0.3, iron_mg: 0.3, calcium_mg: 20, magnesium_mg: 12, fiber: 3 },
+      tags: ["Fresh", "Hydrating", "Natural"],
+      supports: ["Energy", "Hydration"],
+      ingredients: ["Apple 1 medium", "Banana 1 medium", "Watermelon 1 cup", "Orange 1 medium", "Lemon juice 1 tsp"],
+      steps: ["Wash fruits thoroughly", "Cut into bite-sized pieces", "Add lemon juice to prevent browning", "Mix well and serve immediately"],
+      diet: "veg",
+      mealCategory: "snack",
+      lightMeal: true
+    },
+    {
+      id: "papaya_bowl",
+      name: "Papaya Bowl",
+      image: "/images/papaya-bowl.jpg",
+      description: "Fresh papaya with lime and seeds",
+      nutrition: { calories: 95, protein_g: 1.5, carbs_g: 22, fat_g: 0.4, iron_mg: 0.25, calcium_mg: 40, magnesium_mg: 15, fiber: 3.5 },
+      tags: ["Digestive", "Fresh", "Tropical"],
+      supports: ["Digestion", "Enzyme boost"],
+      ingredients: ["Papaya 1 medium", "Lime juice 1 tbsp", "Mineral salt pinch"],
+      steps: ["Cut papaya in half", "Scoop out seeds", "Drizzle with lime juice", "Add mineral salt and serve"],
+      diet: "veg",
+      mealCategory: "snack",
+      lightMeal: true
+    },
+    {
+      id: "roasted_chana",
+      name: "Roasted Chana",
+      image: "/images/roasted-chana.jpg",
+      description: "Roasted chickpeas with spices",
+      nutrition: { calories: 160, protein_g: 8, carbs_g: 20, fat_g: 5, iron_mg: 2, calcium_mg: 50, magnesium_mg: 28, fiber: 4 },
+      tags: ["Protein-rich", "Crunchy", "Portable"],
+      supports: ["Protein boost", "Energy"],
+      ingredients: ["Dried chickpeas 2 cups", "Oil 2 tsp", "Turmeric 0.5 tsp", "Chili powder 0.5 tsp", "Cumin 0.5 tsp", "Salt to taste"],
+      steps: ["Soak chickpeas overnight and boil until firm", "Drain completely", "Toss with oil and spices", "Roast at 180°C for 20 minutes until crispy", "Cool and store in airtight container"],
+      diet: "veg",
+      mealCategory: "snack"
+    },
+    {
+      id: "makhana",
+      name: "Makhana",
+      image: "/images/makhana.jpg",
+      description: "Roasted fox nuts with light seasoning",
+      nutrition: { calories: 106, protein_g: 3.5, carbs_g: 20, fat_g: 0.5, iron_mg: 0.8, calcium_mg: 45, magnesium_mg: 20, fiber: 1.5 },
+      tags: ["Light", "Low-fat", "Crunchy"],
+      supports: ["Weight loss", "Low-calorie"],
+      ingredients: ["Raw makhana 1.5 cups", "Oil 1 tsp", "Turmeric powder 0.25 tsp", "Rock salt to taste"],
+      steps: ["Use good quality makhana", "Heat oil in pan", "Add makhana and roast on medium heat", "Add turmeric and salt", "Roast until light golden and crunchy", "Cool before storing"],
+      diet: "veg",
+      mealCategory: "snack",
+      lightMeal: true
+    },
+    {
+      id: "sprouts_salad",
+      name: "Sprouts Salad",
+      image: "/images/sprouts-salad.jpg",
+      description: "Fresh sprouted legumes with vegetables",
+      nutrition: { calories: 85, protein_g: 6, carbs_g: 12, fat_g: 2, iron_mg: 1.5, calcium_mg: 35, magnesium_mg: 18, fiber: 3 },
+      tags: ["Raw", "Enzyme-rich", "Nutritious"],
+      supports: ["Digestion", "Nutrient boost"],
+      ingredients: ["Mixed sprouts 1.5 cups", "Carrot 1 small", "Cucumber 0.5 medium", "Tomato 0.5 medium", "Lemon juice 1 tbsp", "Rock salt to taste"],
+      steps: ["Prepare fresh sprouts", "Finely chop vegetables", "Mix sprouts with vegetables", "Add lemon juice and salt", "Toss well and serve immediately"],
+      diet: "veg",
+      mealCategory: "snack",
+      lightMeal: true
+    },
+    {
+      id: "boiled_corn",
+      name: "Boiled Corn",
+      image: "/images/boiled-corn.jpg",
+      description: "Sweet corn with light seasoning",
+      nutrition: { calories: 125, protein_g: 4.5, carbs_g: 24, fat_g: 1.5, iron_mg: 0.6, calcium_mg: 3, magnesium_mg: 35, fiber: 2 },
+      tags: ["Sweet", "Filling", "Portable"],
+      supports: ["Energy", "Satiety"],
+      ingredients: ["Fresh corn cob 1", "Water 3 cups", "Salt to taste", "Green chili 1 optional", "Lime 1 optional"],
+      steps: ["Remove corn kernels from cob", "Boil in water with salt for 8-10 minutes", "Drain well", "Serve hot or cold with lime squeeze", "Optional: add chili powder for spice"],
+      diet: "veg",
+      mealCategory: "snack",
+      lightMeal: true
+    },
+    {
+      id: "buttermilk_snack",
+      name: "Buttermilk with Spices",
+      image: "/images/buttermilk.jpg",
+      description: "Cooling probiotic drink with spices",
+      nutrition: { calories: 40, protein_g: 4, carbs_g: 3, fat_g: 1, iron_mg: 0.1, calcium_mg: 100, magnesium_mg: 8, fiber: 0 },
+      tags: ["Probiotic", "Cooling", "Light"],
+      supports: ["Digestion", "Hydration"],
+      ingredients: ["Yogurt 1 cup", "Water 1 cup", "Cumin powder 0.5 tsp", "Salt to taste", "Green chili 1", "Cilantro 1 tbsp"],
+      steps: ["Mix yogurt with water", "Add cumin powder and salt", "Whisk until smooth", "Garnish with cilantro", "Serve chilled"],
+      diet: "veg",
+      mealCategory: "snack",
+      lightMeal: true
+    },
+    {
+      id: "vegetable_sticks",
+      name: "Vegetable Sticks",
+      image: "/images/vegetable-sticks.jpg",
+      description: "Raw vegetables with green chutney",
+      nutrition: { calories: 50, protein_g: 1.5, carbs_g: 10, fat_g: 0.3, iron_mg: 0.5, calcium_mg: 30, magnesium_mg: 12, fiber: 2 },
+      tags: ["Raw", "Crunchy", "Low-calorie"],
+      supports: ["Weight loss", "Hydration"],
+      ingredients: ["Carrot 2 medium", "Cucumber 1 medium", "Bell pepper 1", "Celery 1 stalk", "Green chutney 3 tbsp"],
+      steps: ["Wash vegetables thoroughly", "Cut into sticks or batons", "Arrange on plate", "Serve with fresh green chutney"],
+      diet: "veg",
+      mealCategory: "snack",
+      lightMeal: true
     }
   ],
   desserts: [
