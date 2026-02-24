@@ -3,12 +3,13 @@
 import { useState, useMemo, useEffect } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { ChevronDown, ShoppingCart, Utensils } from "lucide-react"
+import { ChevronDown, ShoppingCart, Utensils, AlertCircle } from "lucide-react"
 import { OnboardingHeader } from "@/components/onboarding-header"
 import { toast } from "sonner"
 import { getMealImage } from "@/lib/meal-data"
 import { getPersonalizedServing, generateMealExplanation, loadUserProfile } from "@/lib/personalization"
 import { useAnalytics } from "@/lib/use-analytics"
+import { filterIngredientsByAllergies } from "@/lib/allergy-utils"
 import type { Recipe, CartItem, FormData } from "@/lib/meal-data"
 
 interface RecipeDetailProps {
@@ -50,12 +51,56 @@ export function RecipeDetail({
     }))
   }, [recipe.ingredients, servings])
 
+  // Filter ingredients by allergies
+  const { filtered: filteredScaledIngredients, removed: removedIngredients } = useMemo(() => {
+    const userAllergies = formData?.foodAllergies || []
+    
+    const filtered = scaledIngredients.map((section) => {
+      const { filtered: filteredIngs, removed } = filterIngredientsByAllergies(
+        section.ingredients,
+        userAllergies
+      )
+      
+      return {
+        ...section,
+        ingredients: filteredIngs,
+        removed: removed,
+      }
+    })
+
+    const allRemoved = filtered.flatMap((s) => s.removed)
+    return { filtered, removed: allRemoved }
+  }, [scaledIngredients, formData?.foodAllergies])
+
   const allIngredientsFlat = scaledIngredients.flatMap((section) =>
     section.ingredients.map((ing) => ({
       ...ing,
       section: section.section,
     }))
   )
+
+  const handleIngredientOrderClick = (source: "blinkit" | "zepto") => {
+    // Track ingredient order event
+    trackEvent("order_clicked_ingredient", {
+      meal_name: recipe?.name || null,
+      ingredient: null, // Bulk ingredients, not specific
+      source,
+      user_age: formData?.age || null,
+      user_lifestage: formData?.biologicalStage || null,
+      health_goal: formData?.nutritionGoals?.[0] || null,
+    })
+  }
+
+  const handleMealOrderClick = (source: "swiggy" | "zomato") => {
+    // Track meal order event
+    trackEvent("order_clicked_meal", {
+      meal_name: recipe?.name || null,
+      source,
+      user_age: formData?.age || null,
+      user_lifestage: formData?.biologicalStage || null,
+      health_goal: formData?.nutritionGoals?.[0] || null,
+    })
+  }
 
   const handleAddToCart = () => {
     // Track order_clicked BEFORE cart operation
@@ -230,9 +275,28 @@ export function RecipeDetail({
                 </div>
               </div>
 
+              {/* Allergy Warning */}
+              {removedIngredients.length > 0 && (
+                <div className="mb-6 flex gap-3 rounded-lg bg-red-50 p-4 border border-red-200">
+                  <AlertCircle className="h-5 w-5 shrink-0 text-red-600 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm text-red-800 font-medium">
+                      ⚠️ Allergenic ingredients removed
+                    </p>
+                    <ul className="mt-2 space-y-1">
+                      {removedIngredients.map((removed, idx) => (
+                        <li key={idx} className="text-xs text-red-700">
+                          • {removed.name} removed (allergic to {removed.allergy.toLowerCase()})
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
               {/* Ingredients by Section */}
               <div className="space-y-6">
-                {scaledIngredients.map((section, sIdx) => (
+                {filteredScaledIngredients.map((section, sIdx) => (
                   <div key={sIdx}>
                     <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-lavender-dark">
                       {section.section}
@@ -296,6 +360,7 @@ export function RecipeDetail({
                   href={`https://blinkit.com/s?q=${blinkitQuery}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => handleIngredientOrderClick("blinkit")}
                   className="flex-1 rounded-lg border border-lavender/30 bg-lavender-accent/30 px-4 py-3 text-center text-sm font-medium text-lavender-deep hover:border-lavender transition-all"
                 >
                   Buy on Blinkit
@@ -304,6 +369,7 @@ export function RecipeDetail({
                   href={`https://www.zeptonow.com/search?q=${zeptoQuery}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => handleIngredientOrderClick("zepto")}
                   className="flex-1 rounded-lg border border-lavender/30 bg-lavender-accent/30 px-4 py-3 text-center text-sm font-medium text-lavender-deep hover:border-lavender transition-all"
                 >
                   Buy on Zepto
@@ -340,6 +406,7 @@ export function RecipeDetail({
                   href={`https://www.zomato.com/search?query=${zomatoQuery}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => handleMealOrderClick("zomato")}
                   className="flex-1 rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-center text-sm font-medium text-orange-700 hover:bg-orange-100 transition-all"
                 >
                   Search on Zomato
@@ -348,6 +415,7 @@ export function RecipeDetail({
                   href={`https://www.swiggy.com/search?query=${swiggyQuery}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => handleMealOrderClick("swiggy")}
                   className="flex-1 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-700 hover:bg-red-100 transition-all"
                 >
                   Search on Swiggy
