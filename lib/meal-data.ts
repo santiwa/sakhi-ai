@@ -10,13 +10,27 @@ const VEG_IMAGE_MAP: Record<string, string> = {
   "Vegetable Pulao": "/images/veg_pulao.jpg",
   "Moong Dal Khichdi": "/images/moong_dal_khichdi.jpg",
   "Moong Dal Chilla": "/images/moong_dal_chilla.jpg",
-  "Vegetable Paratha": "/images/multigrain_roti_sabzi.jpg",
+  "Vegetable Paratha": "/images/vegetable_paratha.jpg",
   "Roasted Chikhalwali": "/images/roasted_chana.jpg",
   "Idli with Chutney": "/images/idli_sambar.jpg",
   "Mixed Nuts & Seeds": "/images/roasted_chana.jpg",
   "Rice Kheer": "/images/kheer.jpg",
   "Date & Walnut Laddu": "/images/jaggery_ladoo.jpg",
   "Carrot Halwa": "/images/ragi_halwa.jpg",
+  "Vegetable Uthappam": "/images/veg_uthappam.jpg",
+  "Oats Chilla": "/images/oats_chilla.jpg",
+  "Overnight Oats": "/images/overnight_oats.jpg",
+  "Buttermilk with Spices": "/images/buttermilk.jpg",
+  "Ven Pongal": "/images/pongal.jpg",
+  "Veg Sandwich": "/images/veg_sandwich.jpg",
+  "Paneer Sandwich": "/images/paneer_sandwich.jpg",
+  "Cucumber Sandwich": "/images/cucumber_sandwich.jpg",
+  "Aloo Paratha": "/images/aloo_paratha.jpg",
+  "Gobhi Paratha": "/images/gobhi_paratha.jpg",
+  "Methi Paratha": "/images/methi_paratha.jpg",
+  "Mixed Vegetable Curry": "/images/mixed_veg_curry.jpg",
+  "Lauki Curry": "/images/lauki_curry.jpg",
+  "Chana Masala": "/images/chana_masala.jpg",
 }
 
 // Non-veg meal image map - explicit mapping to canonical meal names
@@ -149,28 +163,27 @@ function avoidRepeats(pool: Meal[]): Meal[] {
   return filtered.length >= 3 ? filtered : pool
 }
 
-// ============== 4️⃣ GUARANTEE EXACTLY 3 MEALS ALWAYS ==============
+// ============== 4️⃣ SHUFFLE AND PICK EXACTLY 3 MEALS ==============
 function pickThree(pool: Meal[]): Meal[] {
   if (pool.length === 0) return []
 
-  const shuffled = [...pool].sort(() => 0.5 - Math.random())
+  // Shuffle pool using Fisher-Yates algorithm for better randomization
+  const shuffled = [...pool]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+
+  // Take first 3 (now randomized order)
   let selected = shuffled.slice(0, Math.min(3, shuffled.length))
 
-  // If we have less than 3 meals, return what we have (no infinite loop)
+  // If we have less than 3, that's ok - return what we have
   if (selected.length >= 3 || pool.length <= 3) {
     return selected.slice(0, 3)
   }
 
-  // Only add duplicates if necessary and we have very few unique meals
-  const candidates = pool.filter(m => !selected.find(s => s.id === m.id))
-  while (selected.length < 3 && candidates.length > 0) {
-    const randomMeal = candidates[Math.floor(Math.random() * candidates.length)]
-    if (!selected.find(m => m.id === randomMeal.id)) {
-      selected.push(randomMeal)
-    }
-  }
-
-  return selected.slice(0, 3)
+  // If very few meals available, use all without repeating
+  return selected
 }
 
 // ============== 5️⃣ ENSURE ≥1 NON-VEG FOR NON-VEG USERS ==============

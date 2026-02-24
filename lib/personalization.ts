@@ -1,4 +1,5 @@
 import type { FormData, Recipe } from "@/lib/meal-data"
+import { getServingUnit, adjustServing } from "@/lib/meal-units"
 
 // Meal component structure for serving size calculation
 export interface MealComponents {
@@ -174,14 +175,23 @@ function getComponentLabel(key: string): string {
 
 // Calculate personalized serving size
 export function getPersonalizedServing(recipe: Recipe, formData: FormData): string {
+  // Try to use the new meal-units system first
+  const activityLevel = formData.activityLevel || "moderate"
+  const adjustedServing = adjustServing(recipe.name, formData.age, activityLevel)
+  
+  if (adjustedServing !== "serving") {
+    return adjustedServing
+  }
+
+  // Fallback to old component-based system for any legacy meals
   const basePortion = DEFAULT_BASE_PORTIONS[recipe.name] || {}
   
   if (!basePortion || Object.keys(basePortion).length === 0) {
-    return "Standard serving"
+    return getServingUnit(recipe.name)
   }
 
   const bmiTier = getBMITier(formData.height, formData.weight)
-  const multipliers = getMultipliers(formData.age, bmiTier, formData.healthConditions, formData.activityLevel || "moderate")
+  const multipliers = getMultipliers(formData.age, bmiTier, formData.healthConditions, activityLevel)
 
   const adjustedPortion: BasePortion = {}
 
